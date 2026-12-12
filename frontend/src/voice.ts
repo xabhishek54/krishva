@@ -480,11 +480,9 @@ export function buildVoiceText(opts: {
 }
 
 /**
- * Ask Gemini a farming question with full farmer context.
- * Gemini's ONLY job is phrasing — it receives structured data and answers from it.
- * It does NOT generate agricultural recommendations independently.
- *
- * Returns: answer text in English (caller translates + speaks it).
+ * Ask KrishiRakshak AI Advisor via the backend Prune + Adaption AI Gateway (`/api/v1/ai/ask`).
+ * Falls back to direct Gemini (if VITE_GEMINI_API_KEY is set) or local grounded synthesis
+ * when the backend is unreachable/offline.
  */
 export async function askGemini(opts: {
   question: string;
@@ -499,101 +497,133 @@ export async function askGemini(opts: {
 }): Promise<string> {
   const { question, farmerContext } = opts;
 
-  // Build a concise context summary to inject into the prompt
-  const cropList = farmerContext.crops.length > 0
-    ? farmerContext.crops.map(c =>
-        `${c.crop_type} (stage: ${c.stage || 'growing'}, sown: ${c.sowing_date}, farm: ${c.farm_name || c.farm_id})`
-      ).join('; ')
-    : 'No crops registered';
-
-  const farmList = farmerContext.farms.length > 0
-    ? farmerContext.farms.map(f =>
-        `${f.name || `Farm ${f.id}`} — ${f.district || 'unknown district'}, ${f.area} acres, ${f.soil_type} soil, ${f.irrigation} irrigation`
-      ).join('; ')
-    : 'No farms registered';
-
-  const weatherSummary = farmerContext.weatherData?.observation
-    ? `Today: ${farmerContext.weatherData.observation.rainfall}mm rain, ${farmerContext.weatherData.observation.temperature}°C, ${farmerContext.weatherData.observation.humidity}% humidity. `
-      + (farmerContext.weatherData.forecasts?.[0]
-        ? `Tomorrow forecast: ${farmerContext.weatherData.forecasts[0].rainfall_forecast}mm rain, ${farmerContext.weatherData.forecasts[0].rain_probability}% chance.`
-        : '')
-    : 'Weather data not available.';
-
-  const distressSummary = farmerContext.distressData
-    ? `Risk score: ${farmerContext.distressData.score}/100 (${farmerContext.distressData.risk_level}). `
-      + `Weather risk: ${Math.round(farmerContext.distressData.weather_component)}, `
-      + `Market risk: ${Math.round(farmerContext.distressData.market_component)}, `
-      + `Yield risk: ${Math.round(farmerContext.distressData.yield_component)}.`
-    : 'Distress score not yet calculated.';
-
-  const topAdvisory = farmerContext.advisories.length > 0
-    ? `Current advisory: ${farmerContext.advisories[0].recommendation}. Reason: ${farmerContext.advisories[0].reason || 'See app for details.'}`
-    : 'No active advisories.';
-
-  // Map language names to human-readable locale labels for the Gemini prompt
-  const languageLabel: Record<string, string> = {
-    english: 'English',
-    hindi: 'Hindi (हिन्दी)',
-    odia: 'Odia (ଓଡ௃யா)',
-    marathi: 'Marathi (मराठी)',
-    bengali: 'Bengali (বাংলা)',
-  };
-  const replyLang = languageLabel[farmerContext.language] || 'English';
-
-  // Strict system prompt — Gemini answers ONLY from the data provided, in farmer's language
-  const systemPrompt = `You are KrishiRakshak, an agricultural assistant embedded in a farmer advisory app.
-Your role: answer the farmer's question ONLY using the farm data provided below.
-Rules:
-- Keep answers SHORT: 2–3 sentences maximum.
-- Be SPECIFIC to this farmer's actual data, never generic.
-- Do NOT add disclaimers like "consult an expert" — the farmer needs actionable advice.
-- Do NOT make up data not in the context below.
-- IMPORTANT: Reply ONLY in ${replyLang}. Do not use any other language.
-
-=== FARMER DATA ===
-Crops: ${cropList}
-Farms: ${farmList}
-Weather: ${weatherSummary}
-Distress: ${distressSummary}
-Advisory: ${topAdvisory}
-===================
-
-Farmer's question: "${question}"
-
-Answer in ${replyLang} (2–3 sentences, specific to their data):`;
-
+  // 1. Primary path: Backend Prune + Adaption AI Gateway
   try {
-    const resp = await fetch(GEMINI_ENDPOINT, {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    const gwResp = await fetch(`${getVoiceApiBase()}/api/v1/ai/ask`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
-        contents: [{ parts: [{ text: systemPrompt }] }],
-        generationConfig: {
-          maxOutputTokens: 200,
-          temperature: 0.2,   // Low temperature for factual, grounded answers
-          topP: 0.8,
-        },
+        question,
+        language: farmerContext.language || 'english',
+        feature: 'voice_qa',
+        farmer_context: farmerContext,
       }),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(12000),
     });
-
-    if (!resp.ok) {
-      const err = await resp.text();
-      console.error('Gemini API error:', err);
-      throw new Error(`API returned ${resp.status}`);
+    if (gwResp.ok) {
+      const gwData = await gwResp.json();
+      if (gwData?.answer) {
+        return String(gwData.answer).trim();
+      }
     }
-
-    const data = await resp.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error('Empty response from Gemini');
-    return text.trim();
-
-  } catch (e: any) {
-    console.error('askGemini failed:', e);
-    if (e?.name === 'TimeoutError') {
-      return 'The advisory AI is taking too long. Please check your internet connection and try again.';
-    }
-    return 'Could not get an answer right now. Please try again in a moment.';
+  } catch (err) {
+    console.warn('Backend AI gateway unavailable, checking fallback:', err);
   }
+
+  // 2. Optional direct Gemini fallback if VITE_GEMINI_API_KEY is configured and backend is unreachable
+  if (GEMINI_ENDPOINT) {
+    const cropList = farmerContext.crops.length > 0
+      ? farmerContext.crops.map(c =>
+          `${c.crop_type} (stage: ${c.stage || 'growing'}, sown: ${c.sowing_date}, farm: ${c.farm_name || c.farm_id})`
+        ).join('; ')
+      : 'No crops registered';
+
+    const farmList = farmerContext.farms.length > 0
+      ? farmerContext.farms.map(f =>
+          `${f.name || `Farm ${f.id}`} — ${f.district || 'unknown district'}, ${f.area} acres, ${f.soil_type} soil, ${f.irrigation} irrigation`
+        ).join('; ')
+      : 'No farms registered';
+
+    const weatherSummary = farmerContext.weatherData?.observation
+      ? `Today: ${farmerContext.weatherData.observation.rainfall}mm rain, ${farmerContext.weatherData.observation.temperature}°C, ${farmerContext.weatherData.observation.humidity}% humidity. `
+      : 'Weather data not available.';
+
+    const distressSummary = farmerContext.distressData
+      ? `Risk score: ${farmerContext.distressData.score}/100 (${farmerContext.distressData.risk_level}).`
+      : 'Distress score not yet calculated.';
+
+    const topAdvisory = farmerContext.advisories.length > 0
+      ? `Current advisory: ${farmerContext.advisories[0].recommendation}.`
+      : 'No active advisories.';
+
+    const languageLabel: Record<string, string> = {
+      english: 'English',
+      hindi: 'Hindi (हिन्दी)',
+      odia: 'Odia (ଓଡ଼ିଆ)',
+      marathi: 'Marathi (मराठी)',
+      bengali: 'Bengali (বাংলা)',
+    };
+    const replyLang = languageLabel[farmerContext.language] || 'English';
+    const systemPrompt = `You are KrishiRakshak. Answer in 2-3 short sentences ONLY in ${replyLang} using only this data.\nCrops: ${cropList}\nFarms: ${farmList}\nWeather: ${weatherSummary}\nDistress: ${distressSummary}\nAdvisory: ${topAdvisory}\nQuestion: "${question}"`;
+
+    try {
+      const resp = await fetch(GEMINI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: systemPrompt }] }],
+          generationConfig: { maxOutputTokens: 200, temperature: 0.2, topP: 0.8 },
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) return text.trim();
+      }
+    } catch {
+      // Fall through to local offline synthesis
+    }
+  }
+
+  // 3. Offline local synthesis fallback
+  if (farmerContext.advisories?.length > 0) {
+    return `${farmerContext.advisories[0].recommendation}. ${farmerContext.advisories[0].reason || ''}`.trim();
+  }
+  if (farmerContext.distressData?.score != null) {
+    return `Your farm distress score is ${Math.round(farmerContext.distressData.score)}/100 (${farmerContext.distressData.risk_level}). Check your Crop and Market tabs for next steps.`;
+  }
+  return 'Could not reach the advisory server right now. Please check your connection or view your cached advisories.';
+}
+
+/**
+ * Request an AI explanation of the farmer's Money Health & Alternative Credit Readiness
+ * routed through Prune + Gemini on the backend.
+ */
+export async function explainFinanceWithAI(opts: {
+  language: string;
+  netSurplus: number;
+  totalObligations: number;
+  resilienceScore: number;
+  creditScore?: number | null;
+  creditStatus?: string | null;
+  distressScore?: number | null;
+}): Promise<{ answer: string; route_used: string; cache_hit: boolean; is_live_prune: boolean }> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  const resp = await fetch(`${getVoiceApiBase()}/api/v1/ai/explain-finance`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
+      language: opts.language || 'english',
+      net_surplus: opts.netSurplus,
+      total_obligations: opts.totalObligations,
+      resilience_score: opts.resilienceScore,
+      credit_score: opts.creditScore ?? null,
+      credit_status: opts.creditStatus ?? null,
+      distress_score: opts.distressScore ?? null,
+    }),
+  });
+  if (!resp.ok) {
+    throw new Error(`AI finance explanation failed (${resp.status})`);
+  }
+  return resp.json();
 }
 

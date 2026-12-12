@@ -17,7 +17,8 @@ import {
 } from './i18n';
 import { ToastContainer, useToast } from './Toast';
 import { getStateList, getDistrictsForState, getDistrictCoords } from './india_locations';
-import { speakText, speakTextAndWait, stopSpeech, buildVoiceText, askGemini, isCropMarketReady } from './voice';
+import { speakText, speakTextAndWait, stopSpeech, buildVoiceText, askGemini, explainFinanceWithAI, isCropMarketReady } from './voice';
+import AIOpsDashboard from './AIOpsDashboard';
 import T from './Translated';
 import { translateText, setGoogleTranslateLanguage } from './translate';
 
@@ -59,7 +60,8 @@ import {
   Radio,
   Search,
   Plus,
-  X
+  X,
+  Cpu
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
@@ -156,7 +158,11 @@ function App() {
   const [officerRiskFilter, setOfficerRiskFilter] = useState<string>('all');
   const [officerStatusFilter, setOfficerStatusFilter] = useState<string>('all');
   const [officerSearchQuery, setOfficerSearchQuery] = useState<string>('');
-  const [officerActiveView, setOfficerActiveView] = useState<'roster' | 'map'>('roster');
+  const [officerActiveView, setOfficerActiveView] = useState<'roster' | 'map' | 'ai'>('roster');
+  const [aiOpsMetrics, setAiOpsMetrics] = useState<any>(null);
+  const [aiOpsLoading, setAiOpsLoading] = useState<boolean>(false);
+  const [aiFinanceExplanation, setAiFinanceExplanation] = useState<string>('');
+  const [aiFinanceLoading, setAiFinanceLoading] = useState<boolean>(false);
   
   // Selected farmer detail modal
   const [selectedFarmerDetail, setSelectedFarmerDetail] = useState<any>(null);
@@ -1069,8 +1075,27 @@ function App() {
         const schemesData = await schemesRes.json();
         setOfficerSchemes(schemesData);
       }
+
+      await fetchAiOpsMetrics();
     } catch (e) {
       console.error("Error loading Agro Officer dashboard data:", e);
+    }
+  };
+
+  const fetchAiOpsMetrics = async () => {
+    if (!token || userRole !== 'officer') return;
+    setAiOpsLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/ai/metrics`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        setAiOpsMetrics(await res.json());
+      }
+    } catch (e) {
+      console.error("Error loading AI Ops telemetry:", e);
+    } finally {
+      setAiOpsLoading(false);
     }
   };
 
@@ -4518,13 +4543,61 @@ function App() {
                     </div>
                   </div>
 
-                  <div className="shrink-0 bg-slate-50 border border-slate-200/70 p-3 rounded-xl text-center self-stretch md:self-auto flex flex-row md:flex-col justify-between items-center md:justify-center">
-                    <p className="text-[10px] font-extrabold uppercase text-slate-400 my-0">Health Rating</p>
-                    <p className="text-sm font-black my-0" style={{ color: rColor }}>
-                      <T lang={language}>{rLabel}</T> ({resilienceScore}/100)
-                    </p>
+                  <div className="shrink-0 bg-slate-50 border border-slate-200/70 p-3 rounded-xl text-center self-stretch md:self-auto flex flex-row md:flex-col justify-between items-center md:justify-center gap-2">
+                    <div>
+                      <p className="text-[10px] font-extrabold uppercase text-slate-400 my-0">Health Rating</p>
+                      <p className="text-sm font-black my-0" style={{ color: rColor }}>
+                        <T lang={language}>{rLabel}</T> ({resilienceScore}/100)
+                      </p>
+                    </div>
+                    <button
+                      disabled={aiFinanceLoading}
+                      onClick={async () => {
+                        setAiFinanceLoading(true);
+                        try {
+                          const res = await explainFinanceWithAI({
+                            language,
+                            netSurplus: netMoneyLeft,
+                            totalObligations,
+                            resilienceScore,
+                            creditScore: creditAssessment?.credit_score ?? null,
+                            creditStatus: creditAssessment?.status ?? null,
+                            distressScore: avgDistress,
+                          });
+                          setAiFinanceExplanation(res.answer);
+                          speakText(res.answer, language);
+                        } catch {
+                          setAiFinanceExplanation(farmSummaryText);
+                        } finally {
+                          setAiFinanceLoading(false);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-stable hover:bg-stable-dark text-white text-[11px] font-bold transition-all disabled:opacity-50 whitespace-nowrap"
+                    >
+                      {aiFinanceLoading ? '⏳ Thinking...' : '🤖 AI Explain & Speak'}
+                    </button>
                   </div>
                 </div>
+
+                {aiFinanceExplanation && (
+                  <div className="bg-stable-light border border-stable/30 p-4 rounded-2xl flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-stable-dark my-0">
+                        🤖 <T lang={language}>KrishiRakshak AI Financial Advisor</T>
+                      </p>
+                      <p className="text-xs md:text-sm font-semibold text-slate-800 my-0 leading-relaxed">
+                        {aiFinanceExplanation}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setAiFinanceExplanation('')}
+                      className="text-slate-400 hover:text-slate-700 p-1"
+                      title="Dismiss"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                )}
 
                 {/* 2. SECOND ROW: 4 Summary Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
@@ -5391,6 +5464,16 @@ function App() {
                 >
                   <MapPin size={16} /> 🗺️ Locality Map
                 </button>
+                <button
+                  onClick={() => setOfficerActiveView('ai')}
+                  className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs md:text-sm font-extrabold transition-all ${
+                    officerActiveView === 'ai'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
+                  }`}
+                >
+                  <Cpu size={16} /> 🤖 AI Ops & Prune
+                </button>
               </div>
 
               <button
@@ -5478,7 +5561,8 @@ function App() {
 
           </div>
 
-          {/* Search & Filter Controls */}
+          {/* Search & Filter Controls (shown for Farmer Roster) */}
+          {officerActiveView === 'roster' && (
           <div className="bg-white border border-slate-200 p-4 rounded-3xl shadow-sm space-y-3">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -5519,9 +5603,18 @@ function App() {
               </div>
             </div>
           </div>
+          )}
 
-          {/* Roster Tab vs Map Tab View */}
-          {officerActiveView === 'map' ? (
+          {/* Roster Tab vs Map Tab vs AI Ops Tab View */}
+          {officerActiveView === 'ai' ? (
+            <AIOpsDashboard
+              metrics={aiOpsMetrics}
+              loading={aiOpsLoading}
+              onRefresh={fetchAiOpsMetrics}
+              apiBase={API_BASE}
+              token={token}
+            />
+          ) : officerActiveView === 'map' ? (
             <div className="bg-white border border-slate-200 p-4 rounded-3xl shadow-sm space-y-3">
               <div className="flex justify-between items-center px-1">
                 <h3 className="font-extrabold text-sm md:text-base text-slate-900 uppercase tracking-wider">
@@ -5631,6 +5724,13 @@ function App() {
           >
             <MapPin size={22} />
             <span>Locality Map</span>
+          </button>
+          <button
+            onClick={() => setOfficerActiveView('ai')}
+            className={`flex flex-col items-center gap-1 text-xs font-extrabold transition-all ${officerActiveView === 'ai' ? 'text-indigo-400 scale-105' : 'text-slate-400'}`}
+          >
+            <Cpu size={22} />
+            <span>AI Ops</span>
           </button>
         </div>
 
