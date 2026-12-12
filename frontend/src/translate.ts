@@ -1,5 +1,5 @@
 /**
- * Translation engine for KrishiRakshak.
+ * Translation engine for KRISHVA.
  *
  * Priority order (fastest → slowest, no heavy dependencies):
  *  1. Curated in-process DICTIONARY (instant, zero network, covers ~95% of UI)

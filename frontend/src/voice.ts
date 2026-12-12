@@ -1,5 +1,5 @@
 /**
- * Voice playback for KrishiRakshak.
+ * Voice playback for KRISHVA.
  *
  * Architecture (per features.md §16):
  *   Advisory text (structured fact) → translateText() → speakText() via Web Speech API
@@ -470,17 +470,17 @@ export function buildVoiceText(opts: {
     }
 
     default: {
-      if (lang === 'hindi') return 'कृषिरक्षक में आपका स्वागत है।';
-      if (lang === 'marathi') return 'कृषिरक्षक मध्ये आपले स्वागत आहे.';
-      if (lang === 'bengali') return 'কৃষিরক্ষকে আপনাকে স্বাগতম।';
-      if (lang === 'odia') return 'କୃଷିରକ୍ଷକକୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ।';
-      return 'Welcome to KrishiRakshak, your intelligent multi-lingual farm advisory assistant.';
+      if (lang === 'hindi') return 'कृषवा में आपका स्वागत है।';
+      if (lang === 'marathi') return 'कृषवा मध्ये आपले स्वागत आहे.';
+      if (lang === 'bengali') return 'কৃষভা-তে আপনাকে স্বাগতম।';
+      if (lang === 'odia') return 'କୃଷଭାକୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ।';
+      return 'Welcome to KRISHVA, your intelligent multi-lingual farm advisory assistant.';
     }
   }
 }
 
 /**
- * Ask KrishiRakshak AI Advisor via the backend Prune + Adaption AI Gateway (`/api/v1/ai/ask`).
+ * Ask KRISHVA AI Advisor via the backend Prune + Adaption AI Gateway (`/api/v1/ai/ask`).
  * Falls back to direct Gemini (if VITE_GEMINI_API_KEY is set) or local grounded synthesis
  * when the backend is unreachable/offline.
  */
@@ -559,7 +559,7 @@ export async function askGemini(opts: {
       bengali: 'Bengali (বাংলা)',
     };
     const replyLang = languageLabel[farmerContext.language] || 'English';
-    const systemPrompt = `You are KrishiRakshak. Answer in 2-3 short sentences ONLY in ${replyLang} using only this data.\nCrops: ${cropList}\nFarms: ${farmList}\nWeather: ${weatherSummary}\nDistress: ${distressSummary}\nAdvisory: ${topAdvisory}\nQuestion: "${question}"`;
+    const systemPrompt = `You are KRISHVA. Answer in 2-3 short sentences ONLY in ${replyLang} using only this data.\nCrops: ${cropList}\nFarms: ${farmList}\nWeather: ${weatherSummary}\nDistress: ${distressSummary}\nAdvisory: ${topAdvisory}\nQuestion: "${question}"`;
 
     try {
       const resp = await fetch(GEMINI_ENDPOINT, {

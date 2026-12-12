@@ -1,5 +1,5 @@
 /**
- * KrishiRakshak Service Worker — Phase 26: PWA Offline Cache
+ * KRISHVA Service Worker — Phase 26: PWA Offline Cache
  *
  * Strategy:
  *  - App shell (HTML/CSS/JS/fonts): Cache-first with background update
@@ -14,8 +14,8 @@
  *  - /api/v1/farmers/me/schemes
  */
 
-const CACHE_NAME = 'krishirakshak-v1';
-const IDB_NAME = 'krishirakshak-offline';
+const CACHE_NAME = 'krishva-v1';
+const IDB_NAME = 'krishva-offline';
 const IDB_VERSION = 1;
 
 // App shell assets to cache immediately

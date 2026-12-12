@@ -4583,7 +4583,7 @@ function App() {
                   <div className="bg-stable-light border border-stable/30 p-4 rounded-2xl flex items-start justify-between gap-3">
                     <div className="space-y-1">
                       <p className="text-[10px] font-extrabold uppercase tracking-wider text-stable-dark my-0">
-                        🤖 <T lang={language}>KrishiRakshak AI Financial Advisor</T>
+                        🤖 <T lang={language}>KRISHVA AI Financial Advisor</T>
                       </p>
                       <p className="text-xs md:text-sm font-semibold text-slate-800 my-0 leading-relaxed">
                         {aiFinanceExplanation}
@@ -5026,7 +5026,7 @@ function App() {
       <div className="min-h-screen bg-earth-50 flex items-center justify-center p-4">
         <div className="bg-white max-w-md w-full p-8 rounded-3xl border border-earth-200 shadow-sm space-y-6">
           <div className="text-center space-y-2">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 my-0">KrishiRakshak</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 my-0">KRISHVA</h1>
             <p className="text-xs text-slate-500 font-sans uppercase tracking-wider font-semibold">Agricultural Early-Warning & Risk Intelligence</p>
           </div>
 
@@ -5393,7 +5393,7 @@ function App() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl md:text-2xl font-black tracking-tight">KrishiRakshak</h1>
+                <h1 className="text-xl md:text-2xl font-black tracking-tight">KRISHVA</h1>
                 <span className="bg-indigo-900 border border-indigo-500 text-indigo-200 text-xs font-bold px-2.5 py-0.5 rounded-full">
                   Agro Officer
                 </span>
@@ -5961,7 +5961,7 @@ function App() {
             <Sprout size={32} />
           </div>
           <div>
-            <h3 className="text-lg font-black text-slate-900 my-0">Syncing KrishiRakshak...</h3>
+            <h3 className="text-lg font-black text-slate-900 my-0">Syncing KRISHVA...</h3>
             <p className="text-xs text-slate-500 font-semibold mt-1">Loading your farm profile, advisories & market data</p>
           </div>
           <div className="w-full bg-earth-100 h-2 rounded-full overflow-hidden">
@@ -6004,7 +6004,7 @@ function App() {
       {/* Sidebar Nav — fixed height, does NOT scroll with content */}
       <aside className="hidden md:flex flex-col w-64 bg-white border-r border-earth-200 p-6 space-y-8 flex-shrink-0 h-screen overflow-y-auto">
         <div>
-          <h1 className="text-xl font-black text-stable tracking-tight my-0">KrishiRakshak</h1>
+          <h1 className="text-xl font-black text-stable tracking-tight my-0">KRISHVA</h1>
           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">Farm Risk Intelligence</p>
         </div>
 
@@ -6061,7 +6061,7 @@ function App() {
       <main className="flex-1 p-4 md:p-8 max-w-5xl mx-auto w-full pb-24 md:pb-8 overflow-y-auto h-screen relative">
         <header className="w-full max-w-full relative z-30 flex justify-between items-center mb-6 pb-4 border-b border-earth-200 gap-1.5 sm:gap-4">
           <div className="md:hidden flex-shrink min-w-0">
-            <h1 className="text-sm font-black text-stable tracking-tight my-0 truncate" title="KrishiRakshak">KrishiRakshak</h1>
+            <h1 className="text-sm font-black text-stable tracking-tight my-0 truncate" title="KRISHVA">KRISHVA</h1>
           </div>
           <div className="hidden md:block">
             {/* Breadcrumb or current tab name */}
