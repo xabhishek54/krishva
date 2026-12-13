@@ -293,3 +293,27 @@ class CreditAssessment(Base):
     farmer = relationship("Farmer")
 
 
+class AITelemetryLog(Base):
+    __tablename__ = "ai_telemetry_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    farmer_id = Column(Integer, ForeignKey("farmers.id", ondelete="SET NULL"), nullable=True)
+    feature = Column(String, nullable=False, index=True)          # voice_qa | agri_specialist | financial_explain | intervention_phrasing | translation | benchmark
+    route_provider = Column(String, nullable=False, index=True)   # prune_gemini | adaption_agri | prune_shield_blocked | direct_gemini | local_fallback
+    model_name = Column(String, nullable=False)
+    cache_mode = Column(String, default="semantic")               # semantic | exact | off
+    cache_hit = Column(Integer, default=0)                        # 0 or 1
+    actual_cost_usd = Column(Float, default=0.0)
+    counterfactual_cost_usd = Column(Float, default=0.0)
+    savings_usd = Column(Float, default=0.0)
+    prompt_tokens = Column(Integer, default=0)
+    completion_tokens = Column(Integer, default=0)
+    latency_ms = Column(Float, default=0.0)
+    shield_code = Column(String, nullable=True)                   # None | spend_cap | rate_limit | pii_redacted | prompt_leak_blocked
+    receipt_verified = Column(Integer, default=0)                 # 0 or 1
+    is_live_prune = Column(Integer, default=0)                    # 1 if genuine Prune prune_metadata was received
+    raw_metadata = Column(Text, nullable=True)                    # JSON serialized prune_metadata / receipt
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
+
+
+

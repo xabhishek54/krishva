@@ -347,7 +347,34 @@ def format_actions_with_llm(ranked_actions: List[Dict[str, Any]],
     formatted_actions.sort(key=lambda x: x["confidence"], reverse=True)
     for i, action in enumerate(formatted_actions):
         action["rank"] = i + 1
-    
+
+    # Optional Prune-routed LLM phrasing upgrade when PRUNE_API_KEY is configured
+    if os.getenv("PRUNE_API_KEY", "").strip() and formatted_actions:
+        try:
+            from app.ai_gateway import route_ai_completion
+
+            top_action = formatted_actions[0]
+            sys_prompt = (
+                f"Rephrase this single farm intervention action into 1 warm, clear sentence in {language}. "
+                "Preserve exact facts and do not add extra claims."
+            )
+            usr_prompt = f"Action: {top_action['action_type']} | Reason: {top_action['reason']} | Draft: {top_action['recommendation']}"
+            res = route_ai_completion(
+                db=None,
+                farmer_id=None,
+                question=usr_prompt,
+                system_prompt=sys_prompt,
+                user_prompt=usr_prompt,
+                farmer_context={},
+                language=language,
+                feature="intervention_phrasing",
+                cache_mode="semantic",
+            )
+            if res.get("answer") and res.get("route_used") != "prune_shield_blocked":
+                top_action["recommendation"] = res["answer"]
+        except Exception as e:
+            print(f"[intervention] Prune phrasing skipped, using template: {e}")
+
     return formatted_actions
 
 def generate_intervention_recommendations(db: Session, farmer: models.Farmer) -> List[models.Recommendation]:

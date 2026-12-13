@@ -1,10 +1,29 @@
+import os
+import pathlib
+import time
+from datetime import date, datetime, timedelta
+from typing import List, Optional
+
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from typing import List, Optional
-from datetime import date, datetime, timedelta
-import time
+
+def _load_local_env():
+    env_path = pathlib.Path(__file__).resolve().parents[1] / ".env"
+    if not env_path.exists():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+_load_local_env()
 
 from app.database import engine, Base, get_db, SessionLocal
 from app import models, schemas, auth
@@ -19,6 +38,7 @@ from app.migrations import run_migrations
 from app.agmarknet import background_fetch_and_store  # Phase 19
 from app.voice_routes import router as voice_router
 from app.translate_routes import router as translate_router
+from app.ai_routes import router as ai_router
 import asyncio
 
 # ---------------------------------------------------------------------------
@@ -45,13 +65,14 @@ def _cache_invalidate_prefix(prefix: str):
         del _cache[k]
 
 app = FastAPI(
-    title="KrishiRakshak API",
+    title="KRISHVA API",
     description="Early-warning, risk-intelligence, and intervention system backend API.",
     version="1.0.0"
 )
 
 app.include_router(voice_router)
 app.include_router(translate_router)
+app.include_router(ai_router)
 
 @app.on_event("startup")
 def startup_event():
@@ -159,7 +180,7 @@ def get_crop_stage(crop_type: str, sowing_date: date) -> str:
 
 @app.get("/")
 def read_root():
-    return {"name": "KrishiRakshak API", "status": "running", "version": "1.0.0"}
+    return {"name": "KRISHVA API", "status": "running", "version": "1.0.0"}
 
 # Authentication Routes
 @app.post("/api/v1/auth/register", response_model=schemas.FarmerResponse, status_code=status.HTTP_201_CREATED)

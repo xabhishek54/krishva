@@ -10,11 +10,12 @@ from app.database import get_db
 from app import models
 
 # Configuration (provide defaults, check environments)
-SECRET_KEY = os.getenv("SECRET_KEY", "krishirakshak_secret_key_sih_hackathon_2026_default")
+SECRET_KEY = os.getenv("SECRET_KEY", "krishva_secret_key_hackodisha_2026_default")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days token validity
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
@@ -74,4 +75,21 @@ def get_current_officer(token: str = Depends(oauth2_scheme), db: Session = Depen
     if officer is None:
         raise credentials_exception
     return officer
+
+
+def get_optional_farmer(
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    db: Session = Depends(get_db),
+) -> Optional[models.Farmer]:
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        phone: Optional[str] = payload.get("sub")
+        role: str = payload.get("role", "farmer")
+        if not phone or role == "officer":
+            return None
+        return db.query(models.Farmer).filter(models.Farmer.phone == phone).first()
+    except Exception:
+        return None
 

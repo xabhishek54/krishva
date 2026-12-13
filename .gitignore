@@ -34,8 +34,8 @@ frontend/.nuxt/
 frontend/.cache/
 
 # Databases
-backend/krishirakshak.db
-backend/krishirakshak.db-journal
+backend/krishva.db
+backend/krishva.db-journal
 *.db
 *.db-journal
 *.sqlite3

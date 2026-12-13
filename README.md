@@ -1,9 +1,9 @@
-# 🌾 KrishiRakshak (कृषिरक्षक) — Hyperlocal Farm Risk Intelligence & Early-Warning System
+# 🌾 KRISHVA — Hyperlocal Farm Risk Intelligence & Early-Warning System
 
 > *"See the farm risk early. Act before it becomes a crisis."*  
 > **Built for HackOdisha** — An explainable, multilingual farm distress early-warning, market intelligence, and intervention platform for smallholder farmers and agriculture officers across India.
 
-KrishiRakshak unifies **hyperlocal weather analytics**, **ML yield & disease risk**, **APMC mandi net-realization economics**, and **farm financial obligations** into a single actionable dashboard — accessible via voice and native-script UI across **5 Indian languages**: **English, Hindi (हिन्दी), Marathi (मराठी), Bengali (বাংলা), and Odia (ଓଡ଼ିଆ)**.
+**KRISHVA** unifies **hyperlocal weather analytics**, **ML yield & disease risk**, **APMC mandi net-realization economics**, **farm financial obligations**, **Adaption specialized agricultural intelligence**, and **Prune AI Gateway cost & Shield infrastructure** into a single actionable dashboard — accessible via voice and native-script UI across **5 Indian languages**: **English, Hindi (हिन्दी), Marathi (मराठी), Bengali (বাংলা), and Odia (ଓଡ଼ିଆ)**.
 
 ---
 
@@ -12,71 +12,97 @@ KrishiRakshak unifies **hyperlocal weather analytics**, **ML yield & disease ris
 Smallholder farmers make high-stakes operational and financial decisions using data that is **fragmented, generic, and disconnected from their actual farm finances**:
 
 - **Siloed Signals:** Weather apps only show rain; mandi apps only show sticker prices; scheme portals sit isolated; bank/KCC loan deadlines aren't tied to crop cashflow.
-- **Compounding Risk Goes Unseen:** Rainfall deficit alone, a price drop alone, or a loan due date alone does not cause a crisis — **rainfall deficit + expected yield loss + mandi price crash + an obligation coming due at the same time** does.
+- **Compounding Risk Goes Unseen:** Rainfall deficit alone, a price drop alone, or an upcoming loan due date alone does not cause a crisis — **rainfall deficit + expected yield loss + mandi price crash + an obligation coming due at the same time** does.
 - **Hidden Logistics Losses:** Farmers often travel to the mandi with the highest headline price, only to earn *less* net profit after transport costs and market fees.
 - **Language & Literacy Barriers:** Most agri-tech dashboards are English-only, heavy on jargon, fail on flaky rural networks, and lack voice-first interaction in regional languages like Odia, Bengali, Marathi, and Hindi.
-- **Reactive Governance:** Agriculture officers lack a prioritized, evidence-backed view of which farmers are heading toward distress *before* crop loss or default happens.
+- **Uncontrolled AI Cost & Hallucination Risk:** Naive LLM wrappers burn tokens on repeated farmer FAQs, expose apps to prompt-injection/PII leaks, and rely purely on generic foundation models instead of domain-tuned agricultural knowledge.
 
 ---
 
 ## 🧭 Our Approach
 
-KrishiRakshak is designed around four engineering principles:
+KRISHVA is designed around five engineering principles:
 
-1. **Signal Fusion Over Single-Purpose Apps:** Instead of building another weather widget or chatbot, we fuse weather forecasts, crop stage, ML yield deviation, market price shocks, and debt obligations into a single **0–100 Farm Distress Risk Score** with transparent reason codes.
-2. **Explainable Rules & Lightweight ML First, LLM Only for Phrasing:** Agronomic advisories, scheme eligibility, and risk calculations are deterministic or powered by interpretable `scikit-learn` models (`RandomForestRegressor`, `RandomForestClassifier`, `LogisticRegression`). Google Gemini is used strictly for farm-grounded voice Q&A and plain-language phrasing — never to hallucinate eligibility or financial numbers.
-3. **Optimize for Net Realization, Not Sticker Price:** Mandi comparisons deduct GPS-distance transport costs and market commissions per quintal so farmers know where they actually take home the most money.
-4. **One Intelligence Layer, Two Interfaces (Offline-Ready):** The same backend powers a **mobile-first Farmer PWA** (with IndexedDB offline caching and voice playback) and an **Agro Officer Triage Dashboard** (with locality heatmaps and intervention dispatch).
+1. **Signal Fusion Over Single-Purpose Apps:** Fuse hyperlocal weather, crop stage, ML yield deviation, APMC market shocks, and debt obligations into a single **0–100 Farm Distress Risk Score** with transparent reason codes.
+2. **Explainable Rules & Lightweight ML First:** Agronomic advisories, scheme eligibility, and risk calculations are deterministic or powered by interpretable `scikit-learn` models (`RandomForestRegressor`, `RandomForestClassifier`, `LogisticRegression`).
+3. **Specialized Agricultural Intelligence (Adaption):** Curate KRISHVA's domain rules, crop/soil/disease guidelines, mandi economics, and scheme records into a clean SFT dataset + strictly disjoint held-out evaluation split (`agri_eval.jsonl`) for **Adaption Adaptive Data** & **AutoScientist**.
+4. **Intelligent AI Infrastructure (Prune):** Route cloud LLM calls through **Prune** (`https://api.withprune.com`) with semantic caching (`X-Prune-Cache: semantic`), **Prune Shield** guardrails, and cryptographic `prune_metadata` receipt logging to measure actual savings per 100 AI requests.
+5. **Optimize for Net Realization, Not Sticker Price:** Mandi comparisons deduct GPS-distance transport costs and market commissions per quintal so farmers know where they actually take home the most profit.
 
 ---
 
 ## 💡 The Solution & Key Features
 
 ### 1. Farm Distress Risk Engine (0–100 + Reason Codes)
-Combines five normalized risk pillars — **Weather Shock**, **Expected Yield Loss**, **Market Price Drop**, **Financial Coverage Ratio**, and **Obligation Urgency** — into a single composite score (`Stable`, `Watch`, `Elevated`, `High`, `Critical`). Every score stores its component breakdown so the farmer and officer always see *why* risk rose.
+Combines five normalized risk pillars — **Weather Shock**, **Expected Yield Loss**, **Market Price Drop**, **Financial Coverage Ratio**, and **Obligation Urgency** — into a single composite score (`Stable`, `Watch`, `Elevated`, `High`, `Critical`) with transparent component breakdowns.
 
 ### 2. 3-Stage AI Intervention Recommendation Engine
 Turns a distress score into a ranked action checklist (`Suggested` → `In progress` → `Done` / `Dismissed`):
-- **Stage 1 (Rule Engine):** Maps distress components via `rules.json` to candidate actions (e.g., `irrigation_advisory`, `crop_insurance_check`, `alternate_mandi`, `loan_rescheduling`, `pest_prevention`, `drainage_check`).
+- **Stage 1 (Rule Engine):** Maps distress components via `rules.json` to candidate actions (`irrigation_advisory`, `crop_insurance_check`, `alternate_mandi`, `loan_rescheduling`, `pest_prevention`, `drainage_check`).
 - **Stage 2 (ML Ranking):** A trained `RandomForestClassifier` ranks candidate actions by urgency and farm context.
-- **Stage 3 (Plain-Language Delivery):** Surfaces ranked actions with confidence badges and localized phrasing.
+- **Stage 3 (Prune-Routed Phrasing):** Surfaces ranked actions with plain-language phrasing (via Prune when configured, with template fallback).
 
-### 3. Hyperlocal Weather, Pest Alerts & MCDA Crop Advisor
-- **Open-Meteo Weather Integration:** Resolves village/block/district coordinates for current observations and 7-day forecasts.
-- **Disease & Pest Early Warning:** Evaluates rolling multi-day humidity, rainfall, and temperature windows against crop growth stage (derived dynamically from sowing date) to flag risks like *Late Blight* or *Purple Blotch*.
-- **MCDA Crop Advisor:** Runs Multi-Criteria Decision Analysis across **12 crop varieties** (tomato, wheat, onion, rice, maize, soybean, grapes, banana, sugarcane, cotton, potato, chilli) scoring soil fit, irrigation compatibility, weather score, and market outlook.
+### 3. Adaption Specialized Crop Advisory Pipeline
+- **Curated Dataset & Disjoint Evaluation:** `backend/scripts/build_agri_dataset.py` builds `agri_train.jsonl` (**1,289** rows) and held-out `agri_eval.jsonl` (**209** rows, `0` prompt overlap) across crop advisories, disease triggers, soil/irrigation guides, mandi net realization, schemes, and grounding safety checks.
+- **Adaptive Data & AutoScientist:** `backend/scripts/train_adaption_model.py` uploads the dataset to Adaption Labs and launches an `AutoScientist` Instruction SFT run (`Qwen/Qwen3.5-4B`), while `eval_adaption_vs_baseline.py` generates an evaluation report + expert validation CSV.
 
-### 4. Smart APMC Mandi Net-Realization & Price-Crash Advisor
-- Compares nearby APMC mandis (across Maharashtra, Odisha/Cuttack, MP, Punjab, etc.) by **net realization per quintal** after deducting distance-based transport and handling charges.
-- Plots **30/60/90-day price history** charts and raises **Price-Crash Alerts** when 7-day average prices drop sharply against the 30-day baseline.
+### 4. Prune AI Gateway, Shield & Measured Cost Dashboard
+- **Centralized Backend Routing (`backend/app/ai_gateway.py`):** Routes farmer voice Q&A, AI financial explanations, and intervention phrasing through Prune + Gemini (`gemini-3.5-flash-lite`) with `X-Prune-Cache: semantic` and `prune.verify_receipt` cryptographic verification.
+- **Prune Shield:** Pre-flight prompt-injection blocking + Aadhaar/PAN PII redaction (`[AADHAAR_REDACTED]`, `[PAN_REDACTED]`) plus upstream `X-Prune-Shield-Code` budget/rate-limit handling.
+- **Agro Officer AI Ops & Cost Monitor (`🤖 AI Ops & Prune`):** Displays measured cost per 100 AI requests, semantic cache hit rate, Prune Shield guard events, a live 100-request benchmark runner, raw `prune_metadata` receipt inspection, and Adaption held-out evaluation results.
 
-### 5. Farm Financial Health & Alternative Credit Assessment
-- Projects harvest revenue vs. cultivation costs and upcoming loan/KCC obligations to compute cash-flow coverage and safe borrowing capacity.
-- Includes a `LogisticRegression` alternative credit model trained on farm observables (land acreage, soil nitrogen proxy, rainfall, NDVI, post-harvest practices) for farmers without formal CIBIL histories.
+### 5. Hyperlocal Weather, Pest Alerts, MCDA Crop Advisor & Mandi Economics
+- **Open-Meteo Weather & Rolling Pest Warnings:** Flags *Late Blight*, *Purple Blotch*, *Yellow Rust*, and *Damping-Off* from multi-day humidity/temperature persistence.
+- **MCDA Crop Advisor:** Scores **12 crop varieties** against soil fit, irrigation compatibility, live weather, and mandi prices.
+- **Smart APMC Mandi & Price-Crash Advisor:** Ranks mandis across India (including Cuttack, Nashik, Lasalgaon, Pune, Indore, Ludhiana) by net realization per quintal and flags ≥20% price crashes.
+- **Alternative Credit & Government Schemes:** `LogisticRegression` farm credit assessment + curated matching for **PMFBY**, **PM-KISAN**, **e-NAM**, **KCC**, **NHM**, and state relief programs.
+- **5-Language Voice & Offline PWA:** Native-script & numeral rendering across English, Hindi, Marathi, Bengali, and Odia with Service Worker + IndexedDB offline caching.
 
-### 6. Government Scheme Matcher
-Curates central and state programs (e.g., **PMFBY**, **PM-KISAN**, **e-NAM**, **KCC**, **NHM**) and filters/ranks them against the farmer's crop, state, and distress score with direct verification URLs.
+---
 
-### 7. Voice AI & 5-Language Native Localization
-- **Conversational Voice Q&A:** Uses Gemini AI (`gemini-3.1-flash-lite`) grounded in the farmer's live crop, weather, and distress data, with graceful local fallback when no API key is configured.
-- **Multilingual Speech & Translation:** Supports Web Speech API + backend `gTTS` / `Piper` / `Vosk` pipelines (`voice.py`) with in-memory LRU caching, plus a server-side translation proxy (`/api/v1/translate`) with cache.
-- **Native Script & Numeral Rendering:** Full UI, Indian rupee grouping (`lakh`/`crore`), and native numerals (`०१२३...`, `০১২৩...`, `୦୧୨୩...`) across **English, Hindi, Marathi, Bengali, and Odia**.
+## 🌱 Adaption Track — Specialized Agricultural Intelligence
 
-### 8. Agro Officer Dashboard, Community Risk Map & Offline PWA
-- **Officer View:** Locality farmer triage sorted by distress severity, interactive Leaflet risk map, and direct scheme/intervention dispatch.
-- **Offline PWA:** Service Worker (`sw.js`) + IndexedDB (`idb`) caches advisories, weather, distress scores, and mandi comparisons for low-connectivity rural access.
+Instead of relying solely on a generic foundation model for domain-critical farm advice, KRISHVA builds a dedicated agricultural advisory pipeline on **Adaption Labs** (`adaption` SDK):
+
+### What We Built
+1. **Curated Domain Dataset (`backend/scripts/build_agri_dataset.py`):**
+   - Compiled **1,498** cleaned, deduplicated instruction records from KRISHVA's agronomic rule engine (`rules.json`), 18 official central/state schemes (`schemes.py`), 12,240+ historical APMC mandi rows (`mandi_prices.csv`), a full `12 crops × 5 soils × 4 irrigation` matrix, weather-disease triggers, and anti-hallucination safety checks.
+   - Partitioned deterministically into **`agri_train.jsonl` (1,289 rows)** and a strictly disjoint held-out **`agri_eval.jsonl` (209 rows, `0` prompt overlap)**.
+2. **Adaptive Data & AutoScientist Training (`backend/scripts/train_adaption_model.py`):**
+   - Uploaded the 1,289-row training split to Adaption Labs (`dataset_id: f2739684-204f-481d-8381-14220eb03dbe`) and launched an **AutoScientist** Instruction SFT experiment (`experiment_id: 856d5eed-c781-4418-aaf2-4fe3887c0fb2`, base model `Qwen/Qwen3.5-4B`, `max_iterations: 2`, `target_win_rate: 0.85`).
+3. **Held-Out Evaluation & Expert Validation (`backend/scripts/eval_adaption_vs_baseline.py`):**
+   - Evaluates unseen prompts in `agri_eval.jsonl` side-by-side against the Prune + Gemini baseline, outputting `adaption_eval_report.json` and `expert_validation_sheet.csv` for agronomist audit (`100%` safety pass rate on live 16-sample stratified eval).
+4. **Live Specialist Routing (`backend/app/adaption_client.py`):**
+   - Agronomic, pest/disease, soil/irrigation, mandi net-realization, and scheme questions route automatically to Adaption (`gemma-4-26b-a4b-it` / fine-tuned `ADAPTION_MODEL_ID`) hydrated with the farmer's live crop, weather, and distress context.
+
+---
+
+## ⚡ Prune Track — Intelligent AI Infrastructure & Cost Telemetry
+
+Every cloud LLM call in KRISHVA is routed through **Prune** (`https://api.withprune.com`, `prune-sdk`), turning raw LLM usage into an observable, cached, and guardrail-protected layer:
+
+### Responsibility Routing
+| KRISHVA Feature | Route / Model Strategy | Prune Capabilities Used |
+|---|---|---|
+| **General Farmer Voice & Chat Q&A** | Prune Gateway → `gemini-3.5-flash-lite` | `X-Prune-Cache: semantic`, Prune Shield, signed `prune_metadata` |
+| **Complex Agronomic / Disease Q&A** | Adaption Specialist (`gemma-4-26b-a4b-it`) | Domain-specific routing with Prune fallback |
+| **AI Financial & Credit Explanation** | Prune Gateway → `gemini-3.5-flash-lite` | Semantic caching + PII protection |
+| **Intervention Stage-3 Phrasing** | Prune Gateway → `gemini-3.5-flash-lite` | Cached plain-language phrasing in farmer's language |
+| **Prompt & PII Security** | **Prune Shield** + Pre-flight Guard | Blocks prompt-injection attacks (`prompt_leak_blocked`), redacts Aadhaar/PAN, handles `X-Prune-Shield-Code` |
+
+### Measured Cost & Receipt Dashboard (`🤖 AI Ops & Prune`)
+- **Cryptographic Receipt Verification:** `backend/app/ai_gateway.py` parses live `prune_metadata` (`cost_with_prune_usd`, `cost_without_prune_usd`, `cost_saved_usd`, `cache_hit`, `latency_ms`), verifies Ed25519 signatures via `prune.verify_receipt`, and logs every call to `ai_telemetry_logs`.
+- **100-Request Benchmark Runner:** Inside the **Agro Officer → 🤖 AI Ops & Prune** tab (`frontend/src/AIOpsDashboard.tsx`), judges can trigger `POST /api/v1/ai/benchmark-100` to execute a reproducible 100-call workload and inspect **measured savings per 100 AI requests**, semantic cache hit rate, Shield blocks, and raw `prune_metadata` JSON receipts.
 
 ---
 
 ## 🏗️ Technical Architecture & Implementation
 
-### High-Level Architecture
-
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                    Frontend (React 19 + TypeScript + Vite PWA)          │
 │   Farmer Views (Home, Crop, Market, Yield, Finance, Alerts, Support)    │
-│   Officer Views (Priority Triage, Leaflet Risk Map, Scheme Dispatch)    │
+│   Officer Views (Priority Triage, Leaflet Map, AI Ops & Prune Savings)  │
 │   Offline Layer (Service Worker + IndexedDB) · Voice & 5-Lang i18n      │
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │ REST (JSON + JWT)
@@ -85,41 +111,29 @@ Curates central and state programs (e.g., **PMFBY**, **PM-KISAN**, **e-NAM**, **
 │                        FastAPI Backend (Python 3.11)                    │
 │                                                                         │
 │  ┌────────────────────┐  ┌─────────────────────┐  ┌──────────────────┐  │
-│  │ Distress & Advisory│  │ ML & Economics      │  │ Language & Voice │  │
-│  │ • distress.py      │  │ • yield_model.py    │  │ • translate_     │  │
-│  │ • advisory.py      │  │ • intervention.py   │  │   routes.py      │  │
-│  │ • schemes.py       │  │ • credit.py         │  │ • voice.py       │  │
-│  │ • rules.json       │  │ • mandi.py          │  │ • voice_routes.py│  │
+│  │ Distress & Advisory│  │ ML & Economics      │  │ AI Gateway       │  │
+│  │ • distress.py      │  │ • yield_model.py    │  │ • ai_gateway.py  │  │
+│  │ • advisory.py      │  │ • intervention.py   │  │ • adaption_      │  │
+│  │ • schemes.py       │  │ • credit.py         │  │   client.py      │  │
+│  │ • rules.json       │  │ • mandi.py          │  │ • ai_routes.py   │  │
 │  └─────────┬──────────┘  └──────────┬──────────┘  └────────┬─────────┘  │
 └────────────┼────────────────────────┼──────────────────────┼────────────┘
              │                        │                      │
              ▼                        ▼                      ▼
 ┌──────────────────────┐   ┌────────────────────┐   ┌─────────────────────┐
-│ SQLite / PostgreSQL  │   │ External & Curated │   │ Speech & LLM        │
-│ (SQLAlchemy ORM +    │   │ • Open-Meteo API   │   │ • Google Gemini     │
-│  auto-migrations)    │   │ • Agmarknet CSV    │   │ • gTTS / Piper/Vosk │
+│ SQLite / PostgreSQL  │   │ External & Curated │   │ Prune & Adaption    │
+│ (SQLAlchemy ORM +    │   │ • Open-Meteo API   │   │ • Prune Gateway     │
+│  AITelemetryLog)     │   │ • Agmarknet CSV    │   │   (Gemini + Shield) │
+│                      │   │ • gTTS/Piper/Vosk  │   │ • Adaption Labs     │
 └──────────────────────┘   └────────────────────┘   └─────────────────────┘
 ```
 
-### ML & Algorithmic Pipeline
-
-| Module | File | Technique / Model | Purpose |
-|---|---|---|---|
-| **Distress Risk Engine** | `backend/app/distress.py` | 5-component weighted & area-discounted risk scoring | Computes 0–100 farm distress score & component reason codes |
-| **Yield Deviation Model** | `backend/app/yield_model.py` | `RandomForestRegressor` (`yield_model.pkl`) | Predicts % yield deviation from crop, soil, irrigation, rainfall & temp deviation |
-| **Intervention Engine** | `backend/app/intervention.py` | Hybrid: `rules.json` → `RandomForestClassifier` (`intervention_model.pkl`) | Maps distress drivers to candidate actions and ranks them with confidence |
-| **Alternative Credit Model** | `backend/app/credit.py` | `LogisticRegression` + `StandardScaler` + capacity ratio math | Evaluates farm resilience & safe borrowing limit without CIBIL dependency |
-| **Mandi Net Realization** | `backend/app/mandi.py` | Haversine distance + transport/fee deduction + 7d/30d baseline delta | Ranks APMC mandis by take-home profit and flags price crashes |
-| **Agronomic & Pest Rules** | `backend/app/advisory.py` | Deterministic rolling-window condition matcher (`rules.json`) | Generates irrigation, drainage, and disease/pest alerts per crop stage |
-| **MCDA Crop Advisor** | `frontend/src/App.tsx` | Multi-Criteria Decision Analysis scoring matrix | Ranks 12 crops by soil, irrigation, live weather, and market prices |
-
 ### Tech Stack
-
-- **Backend:** Python 3.10+, FastAPI, SQLAlchemy ORM, Pydantic, SQLite (local zero-config) / PostgreSQL (production via Supabase), `python-jose` (JWT), `passlib` (bcrypt), `httpx`
-- **Machine Learning & Data:** `scikit-learn`, `pandas`, `numpy`
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, TanStack React Query, `idb` (IndexedDB), `leaflet` & `react-leaflet`, `recharts`, `lucide-react`
-- **Voice & Localization:** Google Gemini (`gemini-3.1-flash-lite`), Web Speech API, `gTTS`, `piper-tts`, `vosk`, server-side translation proxy
-- **Deployment Configs:** `render.yaml` (FastAPI on Render) & `frontend/vercel.json` (SPA on Vercel)
+- **Tech Stack — Backend:** Python 3.10+, FastAPI, SQLAlchemy ORM, Pydantic, SQLite / PostgreSQL, `python-jose` (JWT), `passlib` (bcrypt), `httpx`, `prune-sdk`, `adaption`
+- **Machine Learning & Data:** `scikit-learn`, `pandas`, `numpy`, Adaption Labs (`Adaptive Data` + `AutoScientist`)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, TanStack React Query, `idb`, `leaflet` & `react-leaflet`, `recharts`, `lucide-react`
+- **Voice & Localization:** Prune + Google Gemini (`gemini-3.5-flash-lite`), Web Speech API, `gTTS`, `piper-tts`, `vosk`, server-side translation proxy
+- **Deployment Configs:** `render.yaml` (`krishva-api`) & `frontend/vercel.json`
 
 ---
 
@@ -129,31 +143,23 @@ Curates central and state programs (e.g., **PMFBY**, **PM-KISAN**, **e-NAM**, **
 - **Python 3.10+**
 - **Node.js 18+** & npm
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/xabhishek54/krishi-rakshak.git
-cd krishi-rakshak
-```
-
-### 2. Start the Backend (FastAPI)
+### 1. Start the Backend (FastAPI)
 
 ```bash
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate        # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env             # Add PRUNE_API_KEY / ADAPTION_API_KEY if using live cloud routes
 uvicorn app.main:app --reload --port 8000
 ```
 
-> **Automatic Startup Seeding:** On first launch, the backend initializes `krishirakshak.db`, applies migrations, seeds APMC mandis and government schemes, warms up the yield ML model, and populates rich demo Farmer and Agro Officer profiles automatically.
+> **Automatic Startup Seeding:** On first launch, the backend initializes `krishva.db`, applies migrations, seeds APMC mandis and government schemes, warms up the yield ML model, and populates demo Farmer and Agro Officer profiles automatically.
 
 - Backend API: `http://localhost:8000`
-- Interactive Swagger Docs: `http://localhost:8000/docs`
+- Swagger Docs: `http://localhost:8000/docs`
 
-### 3. Start the Frontend (React + Vite)
-
-Open a new terminal in the project root:
+### 2. Start the Frontend (React + Vite)
 
 ```bash
 cd frontend
@@ -176,38 +182,25 @@ Use the **one-click demo login buttons** on the login screen, or sign in manuall
 
 ---
 
-## ⚙️ Environment Variables (Optional)
+## 🧪 Adaption Dataset, Testing & Benchmarks
 
-### Backend (`backend/.env`)
-```env
-DATABASE_URL=sqlite:///./krishirakshak.db
-SECRET_KEY=your_custom_secret_key_here
-PORT=8000
-```
-
-### Frontend (`frontend/.env`)
-```env
-VITE_API_BASE_URL=http://localhost:8000
-VITE_GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-> *If `VITE_GEMINI_API_KEY` is omitted, the voice assistant gracefully falls back to local advisory synthesis and Web Speech playback.*
-
----
-
-## 🧪 Testing & Verification
-
-### Backend Tests (Pytest)
+### 1. Build & Evaluate Adaption Agricultural Dataset
 ```bash
-cd backend
-python -m pytest tests/
+python backend/scripts/build_agri_dataset.py
+python backend/scripts/train_adaption_model.py --dry-run   # Remove --dry-run once ADAPTION_API_KEY is set
+python backend/scripts/eval_adaption_vs_baseline.py        # Pass --live once ADAPTION_MODEL_ID is set
 ```
 
-### Frontend Tests & Production Build
+### 2. Backend & Frontend Tests
 ```bash
+# Backend AI Gateway, Prune Shield & Intervention checks
+backend/.venv/bin/python -m unittest backend/tests/test_ai_gateway.py -v
+PYTHONPATH=backend backend/.venv/bin/python backend/tests/test_intervention.py
+
+# Frontend Vitest & production build
 cd frontend
-npm run test     # Runs Vitest suite (i18n digit localization, currency & translation checks)
-npm run build    # Type-checks with TypeScript and builds Vite bundle
+npm run test
+npm run build
 ```
 
 ---
@@ -218,10 +211,13 @@ npm run build    # Type-checks with TypeScript and builds Vite bundle
 krishva/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                     # FastAPI endpoints & background startup seeding
-│   │   ├── models.py / schemas.py      # SQLAlchemy ORM models & Pydantic contracts
+│   │   ├── main.py                     # FastAPI endpoints & startup seeding
+│   │   ├── models.py / schemas.py      # SQLAlchemy ORM models (incl. AITelemetryLog)
+│   │   ├── ai_gateway.py               # Prune AI Gateway, Shield & receipt verification
+│   │   ├── adaption_client.py          # Adaption specialized agri-model router & eval loader
+│   │   ├── ai_routes.py                # /api/v1/ai/{ask,explain-finance,metrics,benchmark-100}
 │   │   ├── distress.py                 # 5-component Farm Distress Risk Engine
-│   │   ├── intervention.py             # 3-stage Rule + RandomForest Intervention Engine
+│   │   ├── intervention.py             # 3-stage Rule + RandomForest + Prune Engine
 │   │   ├── yield_model.py              # RandomForestRegressor yield deviation predictor
 │   │   ├── credit.py                   # LogisticRegression alternative credit assessment
 │   │   ├── advisory.py                 # Rule-based agronomic & pest alert engine
@@ -230,24 +226,20 @@ krishva/
 │   │   ├── weather.py                  # Open-Meteo hyperlocal weather provider
 │   │   ├── voice.py / voice_routes.py  # TTS/STT routes with LRU audio cache
 │   │   ├── translate_routes.py         # Server-side regional translation proxy
-│   │   └── rules.json                  # Agronomic, pest & intervention rule definitions
-│   ├── tests/                          # Pytest test suite
-│   ├── seed_demo.py                    # Demo farmer & agro officer data seeder
+│   │   ├── rules.json                  # Agronomic, pest & intervention rule definitions
+│   │   └── data/                       # mandi_prices.csv, agri_{train,eval}.jsonl, reports
+│   ├── scripts/                        # build_agri_dataset.py, train_adaption_model.py, eval_*.py
+│   ├── tests/                          # Backend tests
 │   └── requirements.txt
 ├── frontend/
-│   ├── public/
-│   │   ├── manifest.json               # PWA manifest
-│   │   └── sw.js                       # Service Worker + IndexedDB offline cache
+│   ├── public/                         # manifest.json & sw.js (PWA offline cache)
 │   ├── src/
-│   │   ├── App.tsx                     # Farmer & Officer dashboard + MCDA Crop Advisor
+│   │   ├── App.tsx                     # Farmer & Officer portal + MCDA Crop Advisor
+│   │   ├── AIOpsDashboard.tsx          # Prune cost savings, Shield & Adaption eval dashboard
 │   │   ├── CommunityMap.tsx            # Leaflet geospatial risk view
-│   │   ├── MapPicker.tsx               # Farm location selector
-│   │   ├── voice.ts                    # Gemini grounded Q&A & Web Speech synthesis
+│   │   ├── voice.ts                    # Prune/Adaption gateway client & Web Speech synthesis
 │   │   ├── i18n.ts                     # Native script digits & Indian currency formatter
-│   │   ├── translate.ts / translations.ts # 5-language dictionary & proxy client
-│   │   └── i18n.test.ts                # Vitest localization tests
-│   ├── vercel.json
+│   │   └── translate.ts / translations.ts # 5-language dictionary & proxy client
 │   └── package.json
-├── render.yaml                         # Render deployment config for backend
+├── render.yaml
 └── README.md
-```

@@ -28,6 +28,7 @@ MIGRATIONS = [
 INDEXES = [
     ("ix_market_prices_crop_date", "CREATE INDEX IF NOT EXISTS ix_market_prices_crop_date ON market_prices(crop, date DESC)"),
     ("ix_distress_scores_farmer_created", "CREATE INDEX IF NOT EXISTS ix_distress_scores_farmer_created ON distress_scores(farmer_id, created_at DESC)"),
+    ("ix_ai_telemetry_created", "CREATE INDEX IF NOT EXISTS ix_ai_telemetry_created ON ai_telemetry_logs(created_at DESC)"),
 ]
 
 

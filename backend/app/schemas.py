@@ -387,3 +387,41 @@ class OfficerSchemeRecommendResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# AI Gateway (Prune + Adaption) Schemas
+class AIAskRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=1200)
+    language: str = "english"
+    feature: str = "voice_qa"
+    farmer_context: Optional[dict] = None
+
+
+class AIAskResponse(BaseModel):
+    answer: str
+    route_used: str
+    model_name: str
+    cache_hit: bool = False
+    is_live_prune: bool = False
+    is_live_adaption: bool = False
+    shield_code: Optional[str] = None
+    actual_cost_usd: float = 0.0
+    counterfactual_cost_usd: float = 0.0
+    savings_usd: float = 0.0
+    latency_ms: float = 0.0
+    prune_metadata: Optional[dict] = None
+
+
+class AIFinanceExplainRequest(BaseModel):
+    language: str = "english"
+    net_surplus: Optional[float] = None
+    total_obligations: Optional[float] = None
+    resilience_score: Optional[int] = None
+    credit_score: Optional[int] = None
+    credit_status: Optional[str] = None
+    distress_score: Optional[float] = None
+
+
+class AIBenchmarkRequest(BaseModel):
+    count: int = Field(default=100, ge=10, le=100)
+    allow_preview_simulation: bool = True

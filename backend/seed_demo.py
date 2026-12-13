@@ -1,5 +1,5 @@
 """
-Demo account seeder for KrishiRakshak.
+Demo account seeder for KRISHVA.
 Direct SQLite seeder (SQLAlchemy).
 """
 

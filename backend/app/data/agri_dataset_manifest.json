@@ -1,0 +1,26 @@
+{
+  "total_records": 1498,
+  "train_count": 1289,
+  "eval_count": 209,
+  "train_eval_overlap": 0,
+  "categories": {
+    "crop_advisory": 20,
+    "crop_disease": 53,
+    "distress_intervention": 5,
+    "financial_resilience": 2,
+    "government_schemes": 46,
+    "grounding_safety": 4,
+    "mandi_economics": 1128,
+    "soil_climate": 240
+  },
+  "sources": [
+    "backend/app/rules.json",
+    "backend/app/schemes.py",
+    "backend/app/data/mandi_prices.csv",
+    "curated_12x5x4_agronomy_matrix",
+    "curated_weather_disease_matrix",
+    "curated_finance_and_safety"
+  ],
+  "train_file": "app/data/agri_train.jsonl",
+  "eval_file": "app/data/agri_eval.jsonl"
+}

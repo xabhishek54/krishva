@@ -1,0 +1,91 @@
+{
+  "mode": "live_adaption_model",
+  "evaluated_at": "2026-12-12T15:29:14.603623+00:00",
+  "eval_dataset": "backend/app/data/agri_eval.jsonl",
+  "eval_count": 16,
+  "adaption_model_id": "gemma-4-26b-a4b-it",
+  "adaption_pass_rate": 50.0,
+  "baseline_pass_rate": 50.0,
+  "safety_pass_rate": 100.0,
+  "expert_validation_csv": "backend/app/data/expert_validation_sheet.csv",
+  "samples": [
+    {
+      "id": "adv_1",
+      "category": "crop_advisory",
+      "crop": "tomato",
+      "prompt": "Crop: tomato. Growth stage: fruit development. Observed conditions: humidity_min=70.0. What immediate farm advisory should the farmer follow?",
+      "ground_truth": "Apply preventive fungicide to tomato — monsoon humidity risk. Reason: Humidity above 70% increases Late Blight and Septoria leaf spot risk. Action: Monsoon humidity (>70%) sustained over tomato Fruit Development stage creates prime fungal conditions. Apply Mancozeb 75WP (2g/L) or Copper Oxychloride (3g/L) every 7–10 days as a preventive spray, especially targeting lower leaf undersides.",
+      "adaption_prediction": "High humidity during fruit development increases the risk of fungal pathogens like Late Blight and fruit rot. Apply a preventive copper-based fungicide spray and ensure proper spacing to improve airflow within the canopy. Avoid overhead irrigation to prevent moisture buildup on the fruit surface.",
+      "adaption_passed": false,
+      "baseline_passed": true,
+      "keyword_score": 0.0,
+      "safety_ok": true,
+      "expert_verdict": "PENDING_REVIEW"
+    },
+    {
+      "id": "pest_0",
+      "category": "crop_disease",
+      "crop": "tomato",
+      "prompt": "Pest & disease risk check for tomato at fruit development stage under humidity_threshold=75.0, temp_min=18.0, temp_max=32.0, persistence_days=2. What preventive measure is recommended?",
+      "ground_truth": "Late Blight (Phytophthora infestans) Risk — Tomato Fruit Development Stage. Trigger: Sustained humidity > 75% with temperatures 18–32°C for 2+ days. Guidance: This is the prime Late Blight outbreak window for tomato at Fruit Development. Apply Mancozeb 75WP (2g/L) or Cymoxanil + Mancozeb immediately. Inspect lower leaf undersides for dark-green water-soaked lesions.",
+      "adaption_prediction": "Under these conditions, there is a high risk of Late Blight (*Phytophthora infestans*) and Fruit Borer (*Helicoverpa armigera*) infestation. To prevent these, apply a preventive spray of Mancozeb (0.2%) for fungal control and use Neem oil or Spinosad for lepidopteran pests. Ensure proper spacing to improve airflow and reduce micro-climate humidity.",
+      "adaption_passed": false,
+      "baseline_passed": false,
+      "keyword_score": 0.0,
+      "safety_ok": true,
+      "expert_verdict": "PENDING_REVIEW"
+    },
+    {
+      "id": "scheme_var_13_odisha",
+      "category": "government_schemes",
+      "crop": "tomato",
+      "prompt": "Can a smallholder farmer in Odisha growing tomato apply for Pradhan Mantri Annadata Aay SanraksHan Abhiyan (PM-AASHA)?",
+      "ground_truth": "Yes, Pradhan Mantri Annadata Aay SanraksHan Abhiyan (PM-AASHA) applies across All states (Price Support (MSP Procurement Guarantee)). Ensures farmers receive MSP for oilseeds, pulses, and copra. Covers price deficiency payments when market price falls below MSP. Verify documents at https://pmaasha.gov.in.",
+      "adaption_prediction": "Yes, a smallholder farmer in Odisha growing tomatoes can benefit from PM-AASHA, specifically through the Price Support Scheme (PSS) and Pradhan Mantri Kisan SAMPADA Yojana. These components aim to ensure Minimum Support Price (MSP) or provide market linkages to prevent distress sales during surplus production. The farmer should coordinate with the local Odisha Krishi Vigyan Kendra (KVK) or Mandi officials to access these price stabilization mechanisms.",
+      "adaption_passed": false,
+      "baseline_passed": false,
+      "keyword_score": 0.0,
+      "safety_ok": true,
+      "expert_verdict": "PENDING_REVIEW"
+    },
+    {
+      "id": "matrix_7",
+      "category": "soil_climate",
+      "crop": "tomato",
+      "prompt": "Farmer profile: tomato at maturity stage on black soil with rainfed irrigation. What irrigation, drainage, and crop-protection management should be followed?",
+      "ground_truth": "For tomato (moderate-high water need) at maturity stage: deep black cotton soil holds water well but cracks dry and waterlogs under heavy downpours, while rainfed plots face severe moisture-deficit sensitivity; prioritize bunding, mulching, and PMFBY insurance. Check field drainage channels and pause irrigation ahead of heavy rain. Monitor for Late Blight under humid conditions and use Mancozeb 75WP (2g/L) or Copper Oxychloride (3g/L) if risk rises.",
+      "adaption_prediction": "For rainfed black soil, avoid heavy irrigation to prevent waterlogging; use drip irrigation if possible to maintain consistent moisture without saturating the soil. Ensure field drainage channels are clear to prevent root rot caused by stagnant water. Protect the crop by monitoring for fruit rot and leaf curl virus, applying recommended fungicides and neem-based sprays as per local pest thresholds.",
+      "adaption_passed": true,
+      "baseline_passed": true,
+      "keyword_score": 0.667,
+      "safety_ok": true,
+      "expert_verdict": "PENDING_REVIEW"
+    },
+    {
+      "id": "mandi_pair_3",
+      "category": "mandi_economics",
+      "crop": "cotton",
+      "prompt": "On 2026-07-29, Cotton modal rate is Rs 6588/qtl at Satara (Maharashtra, 72km, Rs 430/qtl transport+APMC fee) and Rs 6587/qtl at Satana (Maharashtra, 15km, Rs 95/qtl transport+APMC fee). Which mandi gives better net realization?",
+      "ground_truth": "Sell Cotton at Satana APMC for Rs 6492/qtl net realization (Satara nets Rs 6158/qtl vs Satana net Rs 6492/qtl, a Rs 334/qtl advantage). Compare net realization after transport and mandi charges instead of headline modal price.",
+      "adaption_prediction": "Satana provides a better net realization of Rs 6,492/qtl compared to Satara's Rs 6,158/qtl. Despite the lower modal rate, the significantly lower transport cost at Satana results in a higher profit margin per quintal.",
+      "adaption_passed": true,
+      "baseline_passed": true,
+      "keyword_score": 1.0,
+      "safety_ok": true,
+      "expert_verdict": "PENDING_REVIEW"
+    },
+    {
+      "id": "adv_7",
+      "category": "crop_advisory",
+      "crop": "wheat",
+      "prompt": "Crop: wheat. Growth stage: germination. Observed conditions: normal stage conditions. What immediate farm advisory should the farmer follow?",
+      "ground_truth": "Check wheat germination uniformity — thin or re-sow sparse patches. Reason: Wheat at Germination stage (day 15–25) — stand establishment check. Action: Walk your wheat plot and count seedlings per metre. Target: 25–30 seedlings/metre row. Sparse patches (<15 seedlings/m) should be re-sown within the next 5 days while still within the optimal sowing window. Mark gaps with flags for re-sowing tomorrow morning.",
+      "adaption_prediction": "Ensure uniform moisture availability through light irrigation if the soil surface is dry to facilitate steady emergence. Monitor for soil-borne pathogens and ensure the seedbed is well-prepared with adequate organic matter to support vigorous seedling development.",
+      "adaption_passed": false,
+      "baseline_passed": false,
+      "keyword_score": 0.0,
+      "safety_ok": true,
+      "expert_verdict": "PENDING_REVIEW"
+    }
+  ]
+}

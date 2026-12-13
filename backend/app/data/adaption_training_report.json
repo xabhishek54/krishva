@@ -1,0 +1,14 @@
+{
+  "status": "running",
+  "generated_at": "2026-12-12T15:22:14+00:00",
+  "api_base": "https://api.prod.adaptionlabs.ai",
+  "dataset_id": "f2739684-204f-481d-8381-14220eb03dbe",
+  "experiment_id": "856d5eed-c781-4418-aaf2-4fe3887c0fb2",
+  "training_method": "instruction",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "train_rows": 1289,
+  "eval_rows": 209,
+  "max_iterations": 2,
+  "target_win_rate": 0.85,
+  "model_id": "gemma-4-26b-a4b-it"
+}

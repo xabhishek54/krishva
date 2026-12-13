@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: krishirakshak-api
+    name: krishva-api
     runtime: python
     region: singapore # or frankfurt / oregon (100% free)
     plan: free

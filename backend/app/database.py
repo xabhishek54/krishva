@@ -6,7 +6,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 # Place the SQLite DB ONE LEVEL ABOVE the backend/ directory (at project root).
 # This prevents uvicorn --reload from watching it and triggering an infinite
 # restart loop every time the database is written (seeding, background tasks, etc.)
-_DEFAULT_DB_PATH = pathlib.Path(__file__).resolve().parents[2] / "krishirakshak.db"
+_DEFAULT_DB_PATH = pathlib.Path(__file__).resolve().parents[2] / "krishva.db"
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{_DEFAULT_DB_PATH}").strip()
 
 if DATABASE_URL.startswith("sqlite"):
