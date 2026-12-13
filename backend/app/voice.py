@@ -173,18 +173,38 @@ def synthesize_text_to_wav(text: str, language: str = "english") -> tuple[str, s
 
 # ── STT ───────────────────────────────────────────────────────────────────────
 
-def transcribe_wav_file(file_path: str) -> str:
-    if not VOSK_MODEL_PATH or not os.path.exists(VOSK_MODEL_PATH):
-        raise FileNotFoundError(
-            "VOSK_MODEL_PATH is not configured or the model directory does not exist."
-        )
-    from vosk import Model, KaldiRecognizer
-    model = Model(model_path=VOSK_MODEL_PATH)
-    wf = wave.open(file_path, "rb")
-    if wf.getnchannels() != 1 or wf.getsampwidth() != 2 or wf.getcomptype() != "NONE":
-        raise ValueError("Audio must be a 16-bit mono WAV file")
-    rec = KaldiRecognizer(model, wf.getframerate())
-    data = wf.readframes(wf.getnframes())
-    rec.AcceptWaveform(data)
-    result = json.loads(rec.FinalResult())
-    return result.get("text", "").strip()
+STT_LOCALE_MAP = {
+    "english": "en-IN",
+    "hindi": "hi-IN",
+    "marathi": "mr-IN",
+    "bengali": "bn-IN",
+    "odia": "or-IN",
+}
+
+
+def transcribe_wav_file(file_path: str, language: str = "english") -> str:
+    # 1. Local Vosk STT if offline model is explicitly configured
+    if VOSK_MODEL_PATH and os.path.exists(VOSK_MODEL_PATH):
+        from vosk import Model, KaldiRecognizer
+
+        model = Model(model_path=VOSK_MODEL_PATH)
+        wf = wave.open(file_path, "rb")
+        if wf.getnchannels() != 1 or wf.getsampwidth() != 2 or wf.getcomptype() != "NONE":
+            raise ValueError("Audio must be a 16-bit mono WAV file")
+        rec = KaldiRecognizer(model, wf.getframerate())
+        data = wf.readframes(wf.getnframes())
+        rec.AcceptWaveform(data)
+        result = json.loads(rec.FinalResult())
+        return result.get("text", "").strip()
+
+    # 2. Universal server-side SpeechRecognition fallback (works on Brave, Firefox, Safari, etc.)
+    import speech_recognition as sr
+
+    recognizer = sr.Recognizer()
+    locale = STT_LOCALE_MAP.get(language.lower(), "en-IN")
+    with sr.AudioFile(file_path) as source:
+        audio = recognizer.record(source)
+    try:
+        return recognizer.recognize_google(audio, language=locale).strip()
+    except sr.UnknownValueError:
+        return ""

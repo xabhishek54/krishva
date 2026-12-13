@@ -504,6 +504,14 @@ export async function askGemini(opts: {
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
+    const compactContext = {
+      language: farmerContext.language || 'english',
+      crops: (farmerContext.crops || []).slice(0, 10),
+      farms: (farmerContext.farms || []).slice(0, 10),
+      weatherData: farmerContext.weatherData || null,
+      distressData: farmerContext.distressData || null,
+      advisories: (farmerContext.advisories || []).slice(0, 5),
+    };
     const gwResp = await fetch(`${getVoiceApiBase()}/api/v1/ai/ask`, {
       method: 'POST',
       headers,
@@ -511,15 +519,17 @@ export async function askGemini(opts: {
         question,
         language: farmerContext.language || 'english',
         feature: 'voice_qa',
-        farmer_context: farmerContext,
+        farmer_context: compactContext,
       }),
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(30000),
     });
     if (gwResp.ok) {
       const gwData = await gwResp.json();
       if (gwData?.answer) {
         return String(gwData.answer).trim();
       }
+    } else {
+      console.warn('Backend AI gateway returned status:', gwResp.status);
     }
   } catch (err) {
     console.warn('Backend AI gateway unavailable, checking fallback:', err);
@@ -625,5 +635,213 @@ export async function explainFinanceWithAI(opts: {
     throw new Error(`AI finance explanation failed (${resp.status})`);
   }
   return resp.json();
+}
+
+function encodeMonoWav(samples: Float32Array, inputSampleRate: number, targetSampleRate = 16000): Blob {
+  // Downsample to 16kHz mono for fast upload and clean SpeechRecognition accuracy
+  const ratio = inputSampleRate / targetSampleRate;
+  const newLength = Math.max(1, Math.round(samples.length / ratio));
+  const downsampled = new Float32Array(newLength);
+  for (let i = 0; i < newLength; i++) {
+    const start = Math.floor(i * ratio);
+    const end = Math.min(samples.length, Math.floor((i + 1) * ratio));
+    let sum = 0;
+    let count = 0;
+    for (let j = start; j < end; j++) {
+      sum += samples[j];
+      count++;
+    }
+    downsampled[i] = count > 0 ? sum / count : 0;
+  }
+
+  const buffer = new ArrayBuffer(44 + downsampled.length * 2);
+  const view = new DataView(buffer);
+  const writeString = (offset: number, str: string) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+
+  writeString(0, 'RIFF');
+  view.setUint32(4, 36 + downsampled.length * 2, true);
+  writeString(8, 'WAVE');
+  writeString(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, targetSampleRate, true);
+  view.setUint32(28, targetSampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeString(36, 'data');
+  view.setUint32(40, downsampled.length * 2, true);
+
+  let offset = 44;
+  for (let i = 0; i < downsampled.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, downsampled[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([view], { type: 'audio/wav' });
+}
+
+let activeStopRecorder: (() => void) | null = null;
+
+export function stopActiveListening(): void {
+  if (activeStopRecorder) {
+    activeStopRecorder();
+    activeStopRecorder = null;
+  }
+}
+
+/**
+ * Universal microphone capture -> 16kHz WAV -> backend `/api/v1/voice/listen`.
+ * Works across Brave, Firefox, Safari, Chrome, and Edge.
+ */
+export async function recordWavAndTranscribe(language: string, maxDurationMs = 5000): Promise<string> {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('Microphone capture is not supported in this browser.');
+  }
+
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const AudioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
+  const ctx = new AudioCtx();
+  const source = ctx.createMediaStreamSource(stream);
+  const processor = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks: Float32Array[] = [];
+
+  processor.onaudioprocess = (e: AudioProcessingEvent) => {
+    chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  };
+
+  source.connect(processor);
+  processor.connect(ctx.destination);
+
+  await new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      activeStopRecorder = null;
+      clearTimeout(timer);
+      try {
+        processor.disconnect();
+        source.disconnect();
+        stream.getTracks().forEach((t) => t.stop());
+        ctx.close();
+      } catch {
+        // ignore cleanup errors
+      }
+      resolve();
+    };
+    const timer = setTimeout(finish, maxDurationMs);
+    activeStopRecorder = finish;
+  });
+
+  const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+  const merged = new Float32Array(totalLen);
+  let pos = 0;
+  for (const c of chunks) {
+    merged.set(c, pos);
+    pos += c.length;
+  }
+
+  const wavBlob = encodeMonoWav(merged, ctx.sampleRate || 44100, 16000);
+  const form = new FormData();
+  form.append('file', wavBlob, 'voice.wav');
+  form.append('language', language || 'english');
+
+  const resp = await fetch(`${getVoiceApiBase()}/api/v1/voice/listen`, {
+    method: 'POST',
+    body: form,
+  });
+  if (!resp.ok) {
+    throw new Error(`Backend speech transcription failed (${resp.status})`);
+  }
+  const data = await resp.json();
+  return String(data?.text || '').trim();
+}
+
+/**
+ * Universal Speech-to-Text helper:
+ * - Uses backend WAV STT directly on Brave or browsers without SpeechRecognition.
+ * - On Chrome/Edge, tries native SpeechRecognition and seamlessly falls back to backend WAV STT on network/service errors.
+ */
+export async function listenForSpeech(opts: {
+  language: string;
+  onTranscript: (text: string) => void | Promise<void>;
+  onError?: (code: string, message: string) => void;
+  onEnd?: () => void;
+}): Promise<void> {
+  const { language, onTranscript, onError, onEnd } = opts;
+  const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+  let isBrave = false;
+  try {
+    isBrave = Boolean((navigator as any).brave && (await (navigator as any).brave.isBrave()));
+  } catch {
+    isBrave = false;
+  }
+
+  const runBackendFallback = async () => {
+    try {
+      const text = await recordWavAndTranscribe(language, 5000);
+      if (!text) {
+        onError?.('no-speech', 'Could not hear clearly. Please speak closer to the mic or type your question.');
+        return;
+      }
+      await onTranscript(text);
+    } catch (err: any) {
+      const msg = String(err?.message || err || 'Voice capture failed');
+      const code = msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')
+        ? 'not-allowed'
+        : 'backend-stt-error';
+      onError?.(code, msg);
+    } finally {
+      onEnd?.();
+    }
+  };
+
+  if (!SR || isBrave) {
+    await runBackendFallback();
+    return;
+  }
+
+  const rec = new SR();
+  rec.lang = LOCALE_MAP[language] || 'en-IN';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.continuous = false;
+
+  let settled = false;
+  rec.onresult = async (e: any) => {
+    settled = true;
+    const transcript = e?.results?.[0]?.[0]?.transcript || '';
+    try {
+      if (transcript.trim()) {
+        await onTranscript(transcript.trim());
+      }
+    } finally {
+      onEnd?.();
+    }
+  };
+
+  rec.onerror = async (e: any) => {
+    if (settled) return;
+    settled = true;
+    const errCode = e?.error || 'unknown';
+    if (errCode === 'network' || errCode === 'service-not-allowed') {
+      await runBackendFallback();
+      return;
+    }
+    onError?.(errCode, `Speech recognition error: ${errCode}`);
+    onEnd?.();
+  };
+
+  rec.onend = () => {
+    if (!settled) {
+      settled = true;
+      onEnd?.();
+    }
+  };
+
+  rec.start();
 }
 

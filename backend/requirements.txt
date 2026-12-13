@@ -19,3 +19,4 @@ gtts>=2.5.4
 piper-tts>=1.7.0
 prune-sdk>=0.3.6
 adaption>=0.21.0
+SpeechRecognition>=3.10.4

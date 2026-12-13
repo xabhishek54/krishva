@@ -1,7 +1,7 @@
 import os
 import tempfile
 
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, File, Form, UploadFile, HTTPException
 from fastapi.responses import Response, StreamingResponse
 
 from app.voice import synthesize_to_bytes, transcribe_wav_file, get_voice_status
@@ -38,17 +38,26 @@ def speak_text(payload: dict):
 
 
 @router.post("/listen")
-async def listen_audio(file: UploadFile = File(...)):
-    if not file.filename.endswith((".wav", ".WAV")):
+async def listen_audio(
+    file: UploadFile = File(...),
+    language: str = Form("english"),
+):
+    if not (file.filename or "").lower().endswith(".wav"):
         raise HTTPException(status_code=400, detail="Only WAV files are supported")
 
+    tmp_path = None
     try:
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
             tmp.write(await file.read())
             tmp_path = tmp.name
 
-        text = transcribe_wav_file(tmp_path)
-        os.unlink(tmp_path)
+        text = transcribe_wav_file(tmp_path, language=language)
         return {"text": text}
     except Exception as exc:  # pragma: no cover
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass

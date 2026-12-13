@@ -17,7 +17,7 @@ import {
 } from './i18n';
 import { ToastContainer, useToast } from './Toast';
 import { getStateList, getDistrictsForState, getDistrictCoords } from './india_locations';
-import { speakText, speakTextAndWait, stopSpeech, buildVoiceText, askGemini, explainFinanceWithAI, isCropMarketReady } from './voice';
+import { speakText, speakTextAndWait, stopSpeech, buildVoiceText, askGemini, explainFinanceWithAI, listenForSpeech, stopActiveListening, isCropMarketReady } from './voice';
 import AIOpsDashboard from './AIOpsDashboard';
 import T from './Translated';
 import { translateText, setGoogleTranslateLanguage } from './translate';
@@ -1460,25 +1460,17 @@ function App() {
     } catch { setIsVoicePlaying(false); }
   };
 
-  // Instant voice: tap mic → immediately record → AI answer → speak
+  // Instant voice: tap mic → record (universal across Edge, Chrome, Brave, Firefox, Safari) → AI answer → speak
   const handleInstantMic = async () => {
     // If currently playing, stop
     if (voiceState === 'speaking' || isVoicePlaying) {
       stopSpeech(); setVoiceState('idle'); setIsVoicePlaying(false); return;
     }
     if (voiceState === 'thinking') return; // wait for AI
-    // If already listening, abort it
-    if (voiceState === 'listening') { stopSpeech(); setVoiceState('idle'); return; }
-
-    const localeMap: Record<string, string> = {
-      english: 'en-IN', hindi: 'hi-IN', marathi: 'mr-IN', bengali: 'bn-IN', odia: 'or-IN'
-    };
-
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) {
-      // Fallback: just play the advisory text aloud
-      toast.info('Tip', 'Voice input not supported in this browser — playing advisory instead.');
-      handleVoicePlayback();
+    // If already listening, stop recording so it transcribes immediately
+    if (voiceState === 'listening') {
+      stopActiveListening();
+      stopSpeech();
       return;
     }
 
@@ -1486,60 +1478,41 @@ function App() {
     setVoiceTranscript('');
     setVoiceAnswerText('');
 
-    const rec = new SR();
-    rec.lang = localeMap[language] || 'en-IN';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    rec.continuous = false;
-
-    // Track whether we got a result so onend doesn't reset prematurely
     let gotResult = false;
-
-    rec.onresult = async (e: any) => {
-      gotResult = true;
-      const q = e.results[0][0].transcript;
-      setVoiceTranscript(q);
-      setVoiceState('thinking');
-
-      try {
-        const answer = await askGemini({
-          question: q,
-          farmerContext: { crops: allCrops, farms, weatherData: weather, distressData, advisories, language },
-        });
-        setVoiceAnswerText(answer);
-        setVoiceState('speaking');
-
-        // speakTextAndWait resolves only after audio finishes (event-driven, no polling)
-        await speakTextAndWait(answer, language);
-
+    await listenForSpeech({
+      language,
+      onTranscript: async (q) => {
+        gotResult = true;
+        setVoiceTranscript(q);
+        setVoiceState('thinking');
+        try {
+          const answer = await askGemini({
+            question: q,
+            farmerContext: { crops: allCrops, farms, weatherData: weather, distressData, advisories, language },
+          });
+          setVoiceAnswerText(answer);
+          setVoiceState('speaking');
+          await speakTextAndWait(answer, language);
+          setVoiceState('idle');
+        } catch {
+          setVoiceState('idle');
+        }
+      },
+      onError: (code, msg) => {
+        if (code === 'not-allowed') {
+          toast.warning('Permission Denied', 'Please allow microphone access in your browser settings.');
+        } else if (code === 'no-speech') {
+          toast.info('Did not catch that', msg);
+        } else if (code !== 'aborted') {
+          toast.warning('Voice input unavailable', 'Opening chat so you can type your question.');
+          setShowVoiceModal(true);
+        }
         setVoiceState('idle');
-      } catch {
-        setVoiceState('idle');
-      }
-    };
-
-    rec.onerror = (e: any) => {
-      console.warn('SpeechRecognition error:', e.error);
-      if (e.error === 'network') {
-        toast.warning('Voice needs internet', 'Chrome voice recognition requires internet. Opening chat so you can type your question.');
-        setShowVoiceModal(true);
-      } else if (e.error === 'not-allowed') {
-        toast.warning('Permission Denied', 'Please allow microphone access in your browser settings.');
-      } else if (e.error !== 'aborted') {
-        toast.warning('Mic error', `Could not capture audio: ${e.error}`);
-      }
-      setVoiceState('idle');
-    };
-
-    rec.onend = () => {
-      // Only reset to idle if we never got a result (i.e. user said nothing / timed out)
-      if (!gotResult) setVoiceState('idle');
-    };
-
-    try { rec.start(); } catch (err) {
-      toast.warning('Mic unavailable', 'Could not access microphone.');
-      setVoiceState('idle');
-    }
+      },
+      onEnd: () => {
+        if (!gotResult) setVoiceState('idle');
+      },
+    });
   };
 
   // Translate dynamic advisory/alert text whenever language or data changes
@@ -6385,34 +6358,32 @@ function App() {
                 disabled={voiceLoading}
               />
 
-              {/* Mic button — speech recognition */}
+              {/* Mic button — universal speech recognition */}
               <button
-                onClick={() => {
-                  const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-                  if (!SR) { toast.warning('Not supported', 'Voice input not supported in this browser. Please type your question.'); return; }
-                  const rec = new SR();
-                  rec.lang = language === 'hindi' ? 'hi-IN' : language === 'marathi' ? 'mr-IN' : language === 'bengali' ? 'bn-IN' : language === 'odia' ? 'or-IN' : 'en-IN';
-                  rec.interimResults = false;
-                  rec.maxAlternatives = 1;
+                onClick={async () => {
+                  if (voiceListening) {
+                    stopActiveListening();
+                    return;
+                  }
                   setVoiceListening(true);
-                  rec.start();
-                  rec.onresult = (e: any) => {
-                    const transcript = e.results[0][0].transcript;
-                    setVoiceQuestion(transcript);
-                    setVoiceListening(false);
-                  };
-                  rec.onerror = (err: any) => {
-                    console.warn('SpeechRecognition error:', err.error);
-                    if (err.error === 'network') {
-                      toast.warning('Network Issue', 'Voice speech recognition requires internet connection. Please type your question.');
-                    } else if (err.error === 'not-allowed') {
-                      toast.warning('Permission Denied', 'Please allow microphone access in your browser settings.');
-                    }
-                    setVoiceListening(false);
-                  };
-                  rec.onend = () => setVoiceListening(false);
+                  await listenForSpeech({
+                    language,
+                    onTranscript: (transcript) => {
+                      setVoiceQuestion(transcript);
+                    },
+                    onError: (code, msg) => {
+                      if (code === 'not-allowed') {
+                        toast.warning('Permission Denied', 'Please allow microphone access in your browser settings.');
+                      } else if (code === 'no-speech') {
+                        toast.info('Did not catch that', msg);
+                      } else {
+                        toast.warning('Voice Error', msg);
+                      }
+                    },
+                    onEnd: () => setVoiceListening(false),
+                  });
                 }}
-                disabled={voiceListening || voiceLoading}
+                disabled={voiceLoading}
                 className={`p-2.5 rounded-xl border text-white transition-all ${voiceListening ? 'bg-high border-high animate-pulse' : 'bg-stable border-stable hover:bg-stable-dark'}`}
                 title="Speak your question"
               >
