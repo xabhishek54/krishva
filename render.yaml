@@ -13,4 +13,16 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false # Set in Render Dashboard to your Supabase PostgreSQL URL
+        sync: false # Set in Render Dashboard to your Supabase / Neon PostgreSQL URL
+      - key: PRUNE_API_KEY
+        sync: false # Set in Render Dashboard (never commit to git)
+      - key: PRUNE_BASE_URL
+        value: https://api.withprune.com
+      - key: PRUNE_CHAT_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ADAPTION_API_KEY
+        sync: false # Set in Render Dashboard (never commit to git)
+      - key: ADAPTION_API_BASE
+        value: https://api.prod.adaptionlabs.ai
+      - key: ADAPTION_MODEL_ID
+        value: gemma-4-26b-a4b-it
