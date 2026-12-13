@@ -5002,9 +5002,7 @@ function App() {
         <div className="min-h-screen bg-earth-50 text-slate-900 flex flex-col font-sans pb-10">
           <header className="bg-white border-b border-earth-200 sticky top-0 z-30 px-4 py-4 md:px-8 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
-              <div className="bg-stable/10 text-stable p-2.5 rounded-2xl border border-stable/20">
-                <Cpu size={22} />
-              </div>
+              <img src="/krishva-icon.png" alt="KRISHVA" className="w-10 h-10 rounded-2xl shadow-xs shrink-0" />
               <div>
                 <h1 className="text-lg md:text-xl font-black tracking-tight text-slate-900 my-0">KRISHVA</h1>
                 <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider my-0">
@@ -5036,9 +5034,10 @@ function App() {
     return (
       <div className="min-h-screen bg-earth-50 flex items-center justify-center p-4">
         <div className="bg-white max-w-md w-full p-8 rounded-3xl border border-earth-200 shadow-sm space-y-6">
-          <div className="text-center space-y-2">
+          <div className="text-center space-y-2 flex flex-col items-center">
+            <img src="/krishva-icon.png" alt="KRISHVA" className="w-16 h-16 rounded-2xl shadow-sm border border-earth-200" />
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 my-0">KRISHVA</h1>
-            <p className="text-xs text-slate-500 font-sans uppercase tracking-wider font-semibold">Agricultural Early-Warning & Risk Intelligence</p>
+            <p className="text-xs text-slate-500 font-sans uppercase tracking-wider font-semibold my-0">Agricultural Early-Warning & Risk Intelligence</p>
           </div>
 
           {/* Role Switcher: Farmer vs Agro Officer */}
@@ -5411,9 +5410,7 @@ function App() {
         {/* Administrative Header Bar */}
         <header className="bg-slate-900 text-white sticky top-0 z-30 px-4 py-4 md:px-8 flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
-            <div className="bg-indigo-600 p-3 rounded-2xl text-white shadow-sm">
-              <Building2 size={26} />
-            </div>
+            <img src="/krishva-icon.png" alt="KRISHVA" className="w-11 h-11 rounded-2xl shadow-sm border border-white/15 shrink-0" />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl md:text-2xl font-black tracking-tight">KRISHVA</h1>
@@ -5980,9 +5977,7 @@ function App() {
     return (
       <div className="h-screen w-screen bg-earth-50 flex flex-col items-center justify-center p-6 text-center z-[300]">
         <div className="bg-white p-8 rounded-3xl border border-earth-200 shadow-2xl max-w-sm w-full space-y-4 flex flex-col items-center animate-fade-in">
-          <div className="w-14 h-14 rounded-2xl bg-stable/10 text-stable flex items-center justify-center animate-bounce">
-            <Sprout size={32} />
-          </div>
+          <img src="/krishva-icon.png" alt="KRISHVA" className="w-14 h-14 rounded-2xl shadow-md animate-pulse" />
           <div>
             <h3 className="text-lg font-black text-slate-900 my-0">Syncing KRISHVA...</h3>
             <p className="text-xs text-slate-500 font-semibold mt-1">Loading your farm profile, advisories & market data</p>
@@ -6026,9 +6021,12 @@ function App() {
 
       {/* Sidebar Nav — fixed height, does NOT scroll with content */}
       <aside className="hidden md:flex flex-col w-64 bg-white border-r border-earth-200 p-6 space-y-8 flex-shrink-0 h-screen overflow-y-auto">
-        <div>
-          <h1 className="text-xl font-black text-stable tracking-tight my-0">KRISHVA</h1>
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">Farm Risk Intelligence</p>
+        <div className="flex items-center gap-3">
+          <img src="/krishva-icon.png" alt="KRISHVA" className="w-10 h-10 rounded-xl shadow-xs shrink-0" />
+          <div>
+            <h1 className="text-xl font-black text-stable tracking-tight my-0">KRISHVA</h1>
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5 my-0">Farm Risk Intelligence</p>
+          </div>
         </div>
 
         <nav className="flex-1 space-y-1">
@@ -6083,7 +6081,8 @@ function App() {
       {/* Main Content Area */}
       <main className="flex-1 p-4 md:p-8 max-w-5xl mx-auto w-full pb-24 md:pb-8 overflow-y-auto h-screen relative">
         <header className="w-full max-w-full relative z-30 flex justify-between items-center mb-6 pb-4 border-b border-earth-200 gap-1.5 sm:gap-4">
-          <div className="md:hidden flex-shrink min-w-0">
+          <div className="md:hidden flex items-center gap-2 flex-shrink min-w-0">
+            <img src="/krishva-icon.png" alt="KRISHVA" className="w-7 h-7 rounded-lg shadow-2xs shrink-0" />
             <h1 className="text-sm font-black text-stable tracking-tight my-0 truncate" title="KRISHVA">KRISHVA</h1>
           </div>
           <div className="hidden md:block">
