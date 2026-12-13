@@ -2,6 +2,9 @@
 
 > *"See the farm risk early. Act before it becomes a crisis."*  
 > **Built for HackOdisha** — An explainable, multilingual farm distress early-warning, market intelligence, and intervention platform for smallholder farmers and agriculture officers across India.
+>
+> 🌐 **Live App:** [https://yourkrishva.vercel.app/](https://yourkrishva.vercel.app/)  
+> ⚙️ **Backend API:** [https://krishva-api.onrender.com/docs](https://krishva-api.onrender.com/docs)
 
 **KRISHVA** unifies **hyperlocal weather analytics**, **ML yield & disease risk**, **APMC mandi net-realization economics**, **farm financial obligations**, **Adaption specialized agricultural intelligence**, and **Prune AI Gateway cost & Shield infrastructure** into a single actionable dashboard — accessible via voice and native-script UI across **5 Indian languages**: **English, Hindi (हिन्दी), Marathi (मराठी), Bengali (বাংলা), and Odia (ଓଡ଼ିଆ)**.
 
