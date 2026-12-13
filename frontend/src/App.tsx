@@ -159,6 +159,7 @@ function App() {
   const [officerStatusFilter, setOfficerStatusFilter] = useState<string>('all');
   const [officerSearchQuery, setOfficerSearchQuery] = useState<string>('');
   const [officerActiveView, setOfficerActiveView] = useState<'roster' | 'map' | 'ai'>('roster');
+  const [showLoginAiOps, setShowLoginAiOps] = useState<boolean>(false);
   const [aiOpsMetrics, setAiOpsMetrics] = useState<any>(null);
   const [aiOpsLoading, setAiOpsLoading] = useState<boolean>(false);
   const [aiFinanceExplanation, setAiFinanceExplanation] = useState<string>('');
@@ -1083,12 +1084,13 @@ function App() {
   };
 
   const fetchAiOpsMetrics = async () => {
-    if (!token || userRole !== 'officer') return;
     setAiOpsLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/ai/metrics`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const res = await fetch(`${API_BASE}/api/v1/ai/metrics`, { headers });
       if (res.ok) {
         setAiOpsMetrics(await res.json());
       }
@@ -4995,6 +4997,42 @@ function App() {
 
   // Auth layout if token is missing
   if (!token) {
+    if (showLoginAiOps) {
+      return (
+        <div className="min-h-screen bg-earth-50 text-slate-900 flex flex-col font-sans pb-10">
+          <header className="bg-white border-b border-earth-200 sticky top-0 z-30 px-4 py-4 md:px-8 flex items-center justify-between shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="bg-stable/10 text-stable p-2.5 rounded-2xl border border-stable/20">
+                <Cpu size={22} />
+              </div>
+              <div>
+                <h1 className="text-lg md:text-xl font-black tracking-tight text-slate-900 my-0">KRISHVA</h1>
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider my-0">
+                  AI Ops · Prune Savings &amp; Adaption Model Telemetry
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowLoginAiOps(false)}
+              className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-2xl text-xs md:text-sm font-extrabold transition-all cursor-pointer"
+            >
+              ← Back to Sign In
+            </button>
+          </header>
+          <main className="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto">
+            <AIOpsDashboard
+              metrics={aiOpsMetrics}
+              loading={aiOpsLoading}
+              onRefresh={fetchAiOpsMetrics}
+              apiBase={API_BASE}
+              token={null}
+            />
+          </main>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen bg-earth-50 flex items-center justify-center p-4">
         <div className="bg-white max-w-md w-full p-8 rounded-3xl border border-earth-200 shadow-sm space-y-6">
@@ -5316,8 +5354,20 @@ function App() {
             </form>
           )}
 
-          <div className="pt-2 text-center text-xs text-slate-400">
-            🔒 Fully encrypted. Secure communication.
+          <div className="pt-2 border-t border-earth-200 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setShowLoginAiOps(true);
+                fetchAiOpsMetrics();
+              }}
+              className="w-full bg-earth-50 hover:bg-earth-100 border border-earth-200 text-slate-800 py-3 rounded-2xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Cpu size={15} className="text-stable" /> 🤖 AI Ops, Prune Savings &amp; Adaption Eval →
+            </button>
+            <div className="text-center text-xs text-slate-400">
+              🔒 Fully encrypted. Secure communication.
+            </div>
           </div>
         </div>
       </div>

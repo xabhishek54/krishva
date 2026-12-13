@@ -257,7 +257,7 @@ def explain_finance_with_ai(
 @router.get("/metrics")
 def get_ai_metrics(
     db: Session = Depends(get_db),
-    officer: models.AgroOfficer = Depends(auth.get_current_officer),
+    officer: Optional[models.AgroOfficer] = Depends(auth.get_optional_officer),
 ):
     logs = (
         db.query(models.AITelemetryLog)
@@ -278,6 +278,8 @@ def get_ai_metrics(
     savings_per_100 = round((measured_savings / live_count) * 100, 4) if live_count > 0 else 0.0
     counterfactual_per_100 = round((measured_counterfactual / live_count) * 100, 4) if live_count > 0 else 0.0
     actual_per_100 = round((measured_actual / live_count) * 100, 4) if live_count > 0 else 0.0
+    cost_reduction_pct = round((measured_savings / measured_counterfactual) * 100, 1) if measured_counterfactual > 0 else 0.0
+    adaption_requests = sum(1 for l in logs if l.route_provider == "adaption_agri")
 
     avg_latency = round(sum(l.latency_ms for l in logs) / total_requests, 1) if total_requests > 0 else 0.0
     shield_blocks = sum(1 for l in logs if l.shield_code is not None)
@@ -313,17 +315,19 @@ def get_ai_metrics(
         })
 
     return {
-        "officer": officer.name,
+        "officer": officer.name if officer else "Public Telemetry View",
         "config": get_prune_config(),
         "telemetry": {
             "measurement_status": "live_measured" if live_count > 0 else "awaiting_live_prune_key",
             "total_requests": total_requests,
             "live_prune_requests": live_count,
+            "adaption_requests": adaption_requests,
             "cache_hits": cache_hits,
             "live_cache_hits": live_cache_hits,
             "cache_hit_rate_pct": round((live_cache_hits / live_count) * 100, 1) if live_count > 0 else (
                 round((cache_hits / total_requests) * 100, 1) if total_requests > 0 else 0.0
             ),
+            "cost_reduction_pct": cost_reduction_pct,
             "measured_actual_cost_usd": measured_actual,
             "measured_counterfactual_cost_usd": measured_counterfactual,
             "measured_savings_usd": measured_savings,
@@ -344,7 +348,7 @@ def get_ai_metrics(
 def run_100_request_benchmark(
     req: schemas.AIBenchmarkRequest,
     db: Session = Depends(get_db),
-    officer: models.AgroOfficer = Depends(auth.get_current_officer),
+    officer: Optional[models.AgroOfficer] = Depends(auth.get_optional_officer),
 ):
     """Execute a reproducible workload up to 100 requests to measure Prune semantic caching & savings."""
     prune_key = os.getenv("PRUNE_API_KEY", "").strip()

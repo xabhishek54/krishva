@@ -93,3 +93,20 @@ def get_optional_farmer(
     except Exception:
         return None
 
+
+def get_optional_officer(
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    db: Session = Depends(get_db),
+) -> Optional[models.AgroOfficer]:
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        phone: Optional[str] = payload.get("sub")
+        role: str = payload.get("role", "farmer")
+        if not phone or role != "officer":
+            return None
+        return db.query(models.AgroOfficer).filter(models.AgroOfficer.phone == phone).first()
+    except Exception:
+        return None
+
